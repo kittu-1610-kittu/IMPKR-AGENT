@@ -1,0 +1,14 @@
+# ngrok Traffic Policy for exposing the local Ollama (CodeLlama-13B) to the Render API.
+# Copy to deploy/ollama-ngrok.yml (git-ignored), replace the password, then run:
+#   ngrok http 11434 --traffic-policy-file deploy/ollama-ngrok.yml
+# Ollama has no login of its own: without basic-auth anyone with the URL could use your machine.
+on_http_request:
+  - actions:
+      - type: basic-auth
+        config:
+          credentials:
+            - impkr:CHANGE-ME-long-random-password
+      - type: add-headers
+        config:
+          headers:
+            host: localhost

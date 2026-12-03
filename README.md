@@ -211,11 +211,16 @@ The REST API (`/api/query`, `/api/experiments/*`, `/api/kg/*`, `/api/offline/run
 |---|---|---|
 | API (FastAPI, GraphCodeBERT, DeBERTa NLI, reader, FAISS) | Render, Docker web service, ≥ 2 GB RAM | `Dockerfile`, `render.yaml` |
 | Chat page (static) | Vercel, Root Directory `frontend`, no build step | `frontend/vercel.json`, `frontend/js/config.js` |
-| CodeLlama-13B (Ollama) | any host with ≥ 16 GB RAM, reached at `OLLAMA_URL` | — |
+| CodeLlama-13B (Ollama) | this laptop, exposed with ngrok and a password, reached at `OLLAMA_URL` | `deploy/ollama-ngrok.example.yml` |
 
 1. Push the project to a GitHub repository.
-2. Render → New → Blueprint → pick the repository. Set `OLLAMA_URL` (and optionally `NEO4J_PASSWORD`) in the dashboard.
-3. Put the Render URL in `frontend/js/config.js` (`window.IMPKR_API = 'https://….onrender.com'`), commit.
-4. Vercel → Add New Project → the same repository, Root Directory `frontend`, Framework preset "Other".
+2. On the Ollama machine: install ngrok and sign in (`ngrok config add-authtoken …`), copy
+   `deploy/ollama-ngrok.example.yml` to `deploy/ollama-ngrok.yml`, set a long password, and run
+   `ngrok http 11434 --traffic-policy-file deploy/ollama-ngrok.yml`. Keep the machine plugged in and awake
+   (Windows Modern Standby pauses Ollama on battery). `OLLAMA_URL` is then
+   `https://impkr:<password>@<your-dev-domain>.ngrok-free.app`.
+3. Render → New → Blueprint → pick the repository. Set `OLLAMA_URL` (and optionally `NEO4J_PASSWORD`) in the dashboard.
+4. Put the Render URL in `frontend/js/config.js` (`window.IMPKR_API = 'https://….onrender.com'`), commit.
+5. Vercel → Add New Project → the same repository, Root Directory `frontend`, Framework preset "Other".
 
 Without a reachable CodeLlama the API reports the error on `/api/status`; `IMPKR_LLM=simulated` runs the offline simulator instead (demo only, not the paper's model).

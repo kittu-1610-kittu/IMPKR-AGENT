@@ -5,3 +5,4 @@ __pycache__/
 .env
 .claude/
 data/answer_cache.sqlite
+deploy/ollama-ngrok.yml
