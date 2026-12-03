@@ -131,3 +131,19 @@ def test_remote_ollama_url_with_credentials(monkeypatch):
     assert headers["Authorization"] == "Basic aW1wa3I6c0BjcmV0"      # impkr:s@cret
     monkeypatch.delenv("OLLAMA_URL")
     assert OllamaLLM.endpoint(get_config()) == ("http://localhost:11434", {})
+
+
+def test_details_quote_who_what_when_why_from_evidence():
+    from backend.control.details import build_details
+    from backend.core.types import Evidence
+    ev = [Evidence(id="e1", source="web", title="Penicillin", weight=0.6, provenance={"url": "https://en.wikipedia.org/wiki/Penicillin"},
+                   text="Penicillin was discovered in 1928 by Scottish scientist Alexander Fleming. "
+                        "He noticed that a mould killed the bacteria because it released an antibacterial substance. "
+                        "Ok."),
+          Evidence(id="e2", source="vector", title="Paris", weight=0.1, text="Paris is the capital of France and its largest city.")]
+    d = build_details("Who discovered penicillin?", "Alexander Fleming", ev)
+    assert d and d[0]["text"].startswith("Penicillin was discovered in 1928")      # who + when first
+    assert d[0]["url"].endswith("/Penicillin") and all("Paris" not in x["text"] for x in d)
+    assert all(len(x["text"]) >= 30 for x in d)                                     # no fragments
+    why = build_details("Why did the mould kill the bacteria?", "it released an antibacterial substance", ev)
+    assert any("because" in x["text"] for x in why)

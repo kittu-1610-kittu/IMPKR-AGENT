@@ -256,6 +256,13 @@ class IMPKRAgent:
             evidence=k_star, source_counts=bund.source_counts, events=bb.events,
             extra={**extra, "fallback_answer": final.answer if final else None,
                    "source_diversity": F.source_diversity([e.source for e in k_star], 4)})
+        if inst.task_type in ("qa", "boolean"):
+            # quoted evidence (who / what / when / why) shown with the answer, also when it is not verified
+            from backend.control.details import build_details
+            try:
+                res.extra["details"] = build_details(inst.question, final.answer if final else None, k_star)
+            except Exception:                                                  # pragma: no cover
+                res.extra["details"] = []
         res.extra["metrics"] = self.response_metrics(res, inst.dataset)
         bb.event("metrics", res.extra["metrics"])
         bb.event("done", {"decision": decision, "answer": str(answer)[:2000] if answer is not None else None,

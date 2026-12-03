@@ -293,13 +293,20 @@ function finish(run, r) {
   run.done = true; liveEnd(run); end(run);
   if (run.job) remember(run, { result: r });
   const code = r.task_type === 'codegen' || r.task_type === 'repair', claims = r.final ? r.final.claims : [];
-  const ans = r.answer ?? (r.final ? r.final.answer : null), m = r.extra && r.extra.metrics;
+  const ans = r.answer ?? (r.extra && r.extra.fallback_answer) ?? (r.final ? r.final.answer : null), m = r.extra && r.extra.metrics;
   const k = claims.filter(c => c.status === 'E').length;
   const label = { Accept: 'Verified', Refine: 'Verified after refinement', Abstain: 'Not verified' }[r.decision];
   const how = r.cached ? `<span title="verified on ${esc(r.cached.verified_at)}">from verified cache</span>` : r.mode === 'Fast' ? '<span>fast path</span>' : '';
+  const details = (r.extra && r.extra.details) || [];
+  const cite = d => { const t = esc(d.title || SRC[d.source] || 'source');
+    return d.url ? `<a href="${esc(d.url)}" target="_blank" rel="noopener">${t}</a>` : t; };
+  const detailHtml = details.length
+    ? `<div class="details"><p class="lead">${r.decision === 'Abstain' && !ans ? 'What the evidence says' : 'In detail'}</p><ul>${
+        details.map(d => `<li>${esc(d.text)} <span class="cite">${cite(d)}</span></li>`).join('')}</ul></div>` : '';
   const text = r.decision === 'Abstain'
-    ? `<p class="answer abstain">I could not verify an answer to this question from the available evidence, so I am not giving one.</p>${ans ? `<p class="meta">Unverified draft (rejected): ${esc(String(ans).slice(0, 160))}</p>` : ''}`
-    : code ? `<pre class="code">${esc(ans)}</pre>` : `<p class="answer"><strong>${esc(ans)}</strong></p>`;
+    ? (ans ? `<p class="answer"><strong>${esc(ans)}</strong></p><p class="warn">Not verified: the claim checks could not confirm this answer from the evidence. Read it together with the sources below.</p>`
+           : `<p class="answer abstain">No answer could be drafted in time. Here is what the evidence says.</p>`) + detailHtml
+    : code ? `<pre class="code">${esc(ans)}</pre>` : `<p class="answer"><strong>${esc(ans)}</strong></p>` + detailHtml;
   const sources = (r.evidence || []).filter(e => e.weight > 0.02).slice(0, 6);
   run.bot.querySelector('.body').innerHTML = text +
     `<div class="meta"><span class="tag ${r.decision}">${label}</span><span>Trust <b>${pct(r.trust)}</b></span><span>${k}/${claims.length} claims supported</span>
