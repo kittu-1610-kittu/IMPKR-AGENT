@@ -1,6 +1,48 @@
 /* IMPKR-AGENT chat + live process tracking. */
 // API base: '' when the server also serves this page; the backend URL when the page is hosted elsewhere (Vercel)
 const API = String(window.IMPKR_API || '').replace(/\/+$/, '');
+// ngrok's free plan answers browser requests with a warning page unless this header is sent
+const HDR = { 'ngrok-skip-browser-warning': '1' };
+const apiFetch = (path, opts = {}) => fetch(API + path, { ...opts, headers: { ...HDR, ...(opts.headers || {}) } });
+
+/* Server-sent events read with fetch: unlike EventSource, fetch can send the header above.
+   Calls on.message({lastEventId, data}), on.end() for the server's 'end' event, on.error() when the
+   connection fails or closes early. Returns {close}. */
+function streamEvents(url, on) {
+  const ctl = new AbortController();
+  (async () => {
+    try {
+      const r = await fetch(url, { headers: { ...HDR, Accept: 'text/event-stream' }, cache: 'no-store', signal: ctl.signal });
+      if (!r.ok || !r.body) throw new Error(`HTTP ${r.status}`);
+      const rd = r.body.getReader(), dec = new TextDecoder();
+      let buf = '';
+      for (;;) {
+        const { value, done } = await rd.read();
+        if (done) break;
+        buf = (buf + dec.decode(value, { stream: true })).replace(/\r\n?/g, '\n');
+        let k;
+        while ((k = buf.indexOf('\n\n')) >= 0) {
+          const block = buf.slice(0, k); buf = buf.slice(k + 2);
+          let id = null, type = 'message';
+          const data = [];
+          for (const line of block.split('\n')) {
+            if (!line || line.startsWith(':')) continue;                 // heartbeat comment
+            const c = line.indexOf(':');
+            const field = c < 0 ? line : line.slice(0, c);
+            let v = c < 0 ? '' : line.slice(c + 1);
+            if (v.startsWith(' ')) v = v.slice(1);
+            if (field === 'id') id = v; else if (field === 'event') type = v; else if (field === 'data') data.push(v);
+          }
+          if (!data.length) continue;
+          if (type === 'end') { ctl.abort(); on.end(); return; }
+          on.message({ lastEventId: id ?? '', data: data.join('\n') });
+        }
+      }
+      on.error();                                                        // closed before the 'end' event
+    } catch (e) { if (!ctl.signal.aborted) on.error(); }
+  })();
+  return { close: () => ctl.abort() };
+}
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const pct = x => `${Math.round((+x || 0) * 100)}%`;
@@ -42,7 +84,7 @@ $('#tabProc').onclick = () => show('proc');
 let ready = false;
 async function checkReady() {
   try {
-    const s = await fetch(API + '/api/status').then(r => r.json());
+    const s = await apiFetch('/api/status').then(r => r.json());
     ready = !!s.ready;
     $('#hint').textContent = ready ? 'Every answer is verified claim by claim before it is shown.' :
       s.error ? 'The reasoning model is not available right now.' : 'Starting up…';
@@ -232,7 +274,7 @@ function metricsTable(m) {
 }
 async function refreshSession() {
   try {
-    const s = await fetch(API + '/api/session').then(r => r.json()); if (!s.n) return;
+    const s = await apiFetch('/api/session').then(r => r.json()); if (!s.n) return;
     const rc = s.response_control.value, row = (k, v, eq) => `<tr><td>${k}</td><td class="v">${v}</td><td class="eq">${eq ? 'Eq. ' + eq : ''}</td></tr>`;
     const el = $('#session'); el.hidden = false;
     el.innerHTML = `<h3>This session (${s.n} question${s.n > 1 ? 's' : ''})</h3><table>
@@ -298,30 +340,27 @@ function attach(run, jobId) {
   run.job = jobId; run.last = run.last ?? -1; run.drops = 0;
   const open = () => {
     if (run.done) return;
-    const es = new EventSource(`${API}/api/jobs/${jobId}/stream?since=${run.last}`);
-    run.es = es;
-    es.onmessage = m => {
-      const idx = Number(m.lastEventId);
-      if (!Number.isNaN(idx)) { if (idx <= run.last) return; run.last = idx; }      // never apply an event twice
-      if (run.drops) { run.drops = 0; working(run, 'Reconnected. Continuing…'); }
-      const ev = JSON.parse(m.data);
-      if (ev.stage === 'result' || ev.stage === 'error') run.done = true;
-      handle(run, ev);
-    };
-    es.addEventListener('end', () => { es.close(); run.done = true; });
-    es.onerror = async () => {
-      if (run.done) { es.close(); return; }
-      run.drops++;
-      working(run, 'Connection interrupted. Reconnecting; the answer is still being prepared on the server…');
-      if (es.readyState === EventSource.CLOSED) {                    // the browser gave up: check the job ourselves
-        es.close();
-        try {
-          const r = await fetch(`${API}/api/jobs/${jobId}`);
+    run.es = streamEvents(`${API}/api/jobs/${jobId}/stream?since=${run.last}`, {
+      message: m => {
+        const idx = Number(m.lastEventId);
+        if (m.lastEventId !== '' && !Number.isNaN(idx)) { if (idx <= run.last) return; run.last = idx; }   // never apply an event twice
+        if (run.drops) { run.drops = 0; working(run, 'Reconnected. Continuing…'); }
+        const ev = JSON.parse(m.data);
+        if (ev.stage === 'result' || ev.stage === 'error') run.done = true;
+        handle(run, ev);
+      },
+      end: () => { run.done = true; },
+      error: async () => {
+        if (run.done) return;
+        run.drops++;
+        working(run, 'Connection interrupted. Reconnecting; the answer is still being prepared on the server…');
+        try {                                                          // check the job ourselves
+          const r = await apiFetch(`/api/jobs/${jobId}`);
           if (r.status === 404) return fail(run, 'the server was restarted before this answer was ready. Please ask again.');
         } catch (e) { /* server unreachable right now: keep retrying */ }
         run.retry = setTimeout(open, Math.min(10000, 1000 * run.drops));
-      }
-    };
+      },
+    });
   };
   open();
 }
@@ -332,7 +371,7 @@ async function startQuestion(text) {
   let jobId = null;
   for (let attempt = 0; attempt < 5 && !jobId; attempt++) {
     try {
-      const r = await fetch(API + '/api/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: text }) });
+      const r = await apiFetch('/api/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: text }) });
       if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.statusText);
       jobId = (await r.json()).job_id;
     } catch (e) {
@@ -358,7 +397,7 @@ $('#composer').addEventListener('submit', e => {
     addUser(item.question);
     const run = newRun(item.question); addBot(run); run.restoring = true;
     let alive = false;
-    try { alive = (await fetch(`${API}/api/jobs/${item.job_id}`)).ok; } catch (e) { /* offline */ }
+    try { alive = (await apiFetch(`/api/jobs/${item.job_id}`)).ok; } catch (e) { /* offline */ }
     if (alive) {                                                    // replay every event: rebuilds the live process view
       if (!item.result) { active = run; $('#liveDot').hidden = false; }
       attach(run, item.job_id);

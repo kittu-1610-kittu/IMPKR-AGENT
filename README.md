@@ -216,23 +216,27 @@ The REST API (`/api/query`, `/api/experiments/*`, `/api/kg/*`, `/api/offline/run
 
 `python run.py --llm simulated --port 8001` starts a no-model demo server.
 
-## Deployment (Hugging Face Spaces + Vercel, free)
+## Deployment (free: backend on this laptop + Vercel)
+
+Free hosts cannot hold the models (Render free: 512 MB; Hugging Face Docker Spaces now need PRO), so the
+backend and CodeLlama run on this laptop and only the chat page is hosted.
 
 | Part | Where | Files |
 |---|---|---|
-| API (FastAPI, GraphCodeBERT, DeBERTa NLI, reader, FAISS) | Hugging Face Space, Docker SDK, free CPU basic | `Dockerfile`, front matter of this README |
+| API + CodeLlama-13B (Ollama) | this laptop, `python run.py` (port 8000) | — |
+| Public address of the API | ngrok free dev domain, no password (Ollama itself stays private) | `deploy/start-backend-tunnel.cmd` |
 | Chat page (static) | Vercel, Root Directory `frontend`, no build step | `frontend/vercel.json`, `frontend/js/config.js` |
-| CodeLlama-13B (Ollama) | this laptop, exposed with ngrok and a password, reached at `OLLAMA_URL` | `deploy/ollama-ngrok.example.yml` |
 
-1. On the Ollama machine: install ngrok (3.30 or newer) and sign in (`ngrok config add-authtoken …`), copy
-   `deploy/ollama-ngrok.example.yml` to `deploy/ollama-ngrok.yml`, set a long password, and run
-   `ngrok http 11434 --traffic-policy-file deploy/ollama-ngrok.yml`. Keep the machine plugged in and awake
-   (Windows Modern Standby pauses Ollama on battery).
-2. Create a Docker Space and upload the project to it (`huggingface_hub.upload_folder`, which stores the
-   SQLite caches with LFS). In the Space's Settings → Variables and secrets, add the secret `OLLAMA_URL` =
-   `https://impkr:<password>@<your-dev-domain>.ngrok-free.dev`.
-3. Put the Space URL in `frontend/js/config.js` (`window.IMPKR_API = 'https://<user>-<space>.hf.space'`), commit.
-4. Vercel → Add New Project → the GitHub repository, Root Directory `frontend`, Framework preset "Other".
+1. Start the backend: `python run.py --no-browser` (wait until `/api/status` says ready).
+2. Start the tunnel: `deploy\start-backend-tunnel.cmd` (ngrok 3.30 or newer, signed in with
+   `ngrok config add-authtoken …`). Keep the laptop plugged in and awake.
+3. Vercel → Add New Project → the GitHub repository, Root Directory `frontend`, Framework preset "Other".
 
-`render.yaml` is kept for a paid Render plan (≥ 2 GB RAM); Render's free 512 MB plan cannot hold the models.
-Without a reachable CodeLlama the API reports the error on `/api/status`; `IMPKR_LLM=simulated` runs the offline simulator instead (demo only, not the paper's model).
+`frontend/js/config.js` sends the page's requests to the ngrok address when it is not served by the backend
+itself. ngrok's free plan shows a warning page to browsers; the page sends `ngrok-skip-browser-warning` on
+every request and reads the live event stream with `fetch` (EventSource cannot send headers).
+The site works only while the laptop, the backend and the tunnel are running. Anyone with the link can ask
+questions, which uses this laptop's CPU.
+
+`Dockerfile` / `render.yaml` remain for a paid host (≥ 2 GB RAM, `OLLAMA_URL` pointing at an Ollama server;
+`deploy/ollama-ngrok.example.yml` shows a password-protected Ollama tunnel for that case).
