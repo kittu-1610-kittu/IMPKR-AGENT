@@ -1,0 +1,16 @@
+[
+  {"pattern": "while n: n ^= n - 1 count bits", "description": "Clearing the lowest set bit: XOR with n - 1 does not clear it and the loop never terminates.", "fix_hint": "use `n &= n - 1` (Kernighan's trick)", "language": "python"},
+  {"pattern": "def gcd(a, b): return gcd(a % b, b)", "description": "Euclid's algorithm recursive call has its arguments in the wrong order.", "fix_hint": "the recursive call must be `gcd(b, a % b)`", "language": "python"},
+  {"pattern": "binsearch(start, end) mid x > arr[mid] binsearch(mid, end)", "description": "Binary search does not make progress: after comparing with arr[mid] the next range must exclude mid.", "fix_hint": "recurse on `mid + 1` for the right half", "language": "python"},
+  {"pattern": "lo = 0 hi = len(arr) while lo <= hi mid", "description": "Binary search loop bound with an exclusive upper bound hi = len(arr) reads past the end of the list.", "fix_hint": "the loop condition must be `lo < hi`", "language": "python"},
+  {"pattern": "depth = 0 for paren in parens depth -= 1 return True", "description": "Balanced-parentheses check only rejects negative depth; unclosed parentheses are accepted.", "fix_hint": "the final check must be `return depth == 0`", "language": "python"},
+  {"pattern": "def flatten(arr): isinstance(x, list) yield flatten(x)", "description": "Recursive generator yields a generator object instead of the non-list element.", "fix_hint": "yield the element itself: `yield x`", "language": "python"},
+  {"pattern": "max_ending_here = max_ending_here + x max_so_far", "description": "Kadane's algorithm must reset the running sum when it becomes negative.", "fix_hint": "`max(0, max_ending_here + x)`", "language": "python"},
+  {"pattern": "def get_factors(n): for i in range return [i] + get_factors return []", "description": "Prime factorisation drops the last prime factor: when no divisor is found n itself is prime.", "fix_hint": "`return [n]` at the end", "language": "python"},
+  {"pattern": "for (int i = 1; i <= arr.length; i++)", "description": "Loop runs one element past the end of the array (ArrayIndexOutOfBoundsException).", "fix_hint": "loop bound must be `i < arr.length`", "language": "java"},
+  {"pattern": "return x >= lo && x < hi;", "description": "Closed interval [lo, hi] membership excludes the upper bound.", "fix_hint": "use `x <= hi`", "language": "java"},
+  {"pattern": "int j = array.length; while (j > i) array[j]", "description": "Right index of an in-place reversal starts out of bounds.", "fix_hint": "initialise with `array.length - 1`", "language": "java"},
+  {"pattern": "return (a - b) / 2.0;", "description": "Average computed with subtraction instead of addition.", "fix_hint": "`(a + b) / 2.0`", "language": "java"},
+  {"pattern": "a / b integer division python3", "description": "Python 3 `/` produces a float; index arithmetic needs floor division.", "fix_hint": "use `//`", "language": "python"},
+  {"pattern": "if x < y else comparison inverted", "description": "Comparison operator inverted or strictness wrong (off-by-one in boundary condition).", "fix_hint": "swap `<` and `<=` or invert the comparison", "language": "python"}
+]

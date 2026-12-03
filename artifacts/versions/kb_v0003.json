@@ -1,0 +1,96 @@
+{
+ "version": 3,
+ "kg_version": 5,
+ "created": "2026-12-01T22:51:11",
+ "stats": {
+  "vector": {
+   "docs": 111,
+   "backend": "faiss-cpu 1.14.2 IndexFlatIP",
+   "encoder": "hashed-ngram-768"
+  },
+  "relational": {
+   "documents": 67,
+   "facts": 270,
+   "code_snippets": 24,
+   "bug_patterns": 14,
+   "fts5": true
+  },
+  "web": {
+   "online": false,
+   "local_docs": 87
+  },
+  "kg": {
+   "nodes": 161,
+   "edges": 130,
+   "backend": "in-memory graph",
+   "version": 5,
+   "quarantined": 1
+  },
+  "version": 3
+ },
+ "changelog": [
+  {
+   "version": 1,
+   "date": "2026-12-01",
+   "activated": 16,
+   "aligned": 0,
+   "rejected_provenance": 0,
+   "rejected_reliability": 0,
+   "conflicts": 0,
+   "superseded": 0,
+   "duplicates": 0
+  },
+  {
+   "version": 2,
+   "date": "2026-12-01",
+   "activated": 28,
+   "aligned": 0,
+   "rejected_provenance": 0,
+   "rejected_reliability": 0,
+   "conflicts": 0,
+   "superseded": 0,
+   "duplicates": 2
+  },
+  {
+   "version": 3,
+   "date": "2026-12-01",
+   "activated": 24,
+   "aligned": 0,
+   "rejected_provenance": 0,
+   "rejected_reliability": 0,
+   "conflicts": 0,
+   "superseded": 0,
+   "duplicates": 0
+  },
+  {
+   "version": 4,
+   "date": "2026-12-01",
+   "activated": 54,
+   "aligned": 0,
+   "rejected_provenance": 0,
+   "rejected_reliability": 0,
+   "conflicts": 0,
+   "superseded": 0,
+   "duplicates": 23
+  },
+  {
+   "version": 5,
+   "date": "2026-12-01",
+   "activated": 8,
+   "aligned": 0,
+   "rejected_provenance": 0,
+   "rejected_reliability": 0,
+   "conflicts": 0,
+   "superseded": 0,
+   "duplicates": 3
+  }
+ ],
+ "summary": {
+  "accepted": 1,
+  "rejected": 0,
+  "vector_added": 1,
+  "sql_added": 1,
+  "facts_extracted": 1
+ },
+ "digest": "3f3462d1a1394d63"
+}

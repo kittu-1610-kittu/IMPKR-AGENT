@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMPKR-AGENT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+<header class="top">
+  <span class="brand">IMPKR-AGENT</span>
+  <nav class="switch" role="tablist" aria-label="View">
+    <button role="tab" id="tabChat" aria-selected="true">Chat</button>
+    <button role="tab" id="tabProc" aria-selected="false">Process <i class="pulse" id="liveDot" hidden></i></button>
+  </nav>
+</header>
+
+<!-- ============================================================= CHAT -->
+<section class="view" id="chatView">
+  <div class="thread" id="thread">
+    <div class="empty" id="empty">
+      <h1>Ask a question</h1>
+      <p>Answers are built from retrieved evidence, split into claims, and each claim is checked before the answer is given. If the evidence is not strong enough, you are told so instead of getting a guess.</p>
+      <div class="examples" id="examples"></div>
+    </div>
+  </div>
+  <form class="composer" id="composer" autocomplete="off">
+    <div class="box">
+      <label class="sr" for="q">Message</label>
+      <textarea id="q" rows="1" placeholder="Ask a question…"></textarea>
+      <button id="send" type="submit" aria-label="Send">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5L4 12z" fill="currentColor"/></svg>
+      </button>
+    </div>
+    <p class="hint" id="hint"></p>
+  </form>
+</section>
+
+<!-- ========================================================== PROCESS -->
+<section class="view" id="procView" hidden>
+  <div class="proc-wrap">
+    <div class="proc-empty" id="procEmpty"><h1>Live process</h1><p>Ask a question in the chat. Its full reasoning process will be tracked here step by step, live.</p></div>
+    <div id="procRuns"></div>
+    <aside class="session" id="session" hidden></aside>
+  </div>
+</section>
+
+<script src="/static/js/config.js"></script>
+<script src="/static/js/app.js"></script>
+</body>
+</html>

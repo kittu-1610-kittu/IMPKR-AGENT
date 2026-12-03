@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.log
+.env
+.claude/
+data/answer_cache.sqlite

@@ -1,0 +1,186 @@
+# =====================================================================
+# IMPKR-AGENT configuration
+# Mirrors Tables II, IV, V and VI of the manuscript.
+# Every threshold is "validation-selected" in the paper; the defaults here
+# are the paper's experimental settings (Table IV) and can be re-fit with
+#   python scripts/run_experiments.py --calibrate
+# =====================================================================
+
+project:
+  name: IMPKR-AGENT
+  seeds: [42, 52, 62, 72, 82]          # Sec. IV-D / IV-G
+  data_dir: data
+  artifacts_dir: artifacts
+
+# ---------------------------------------------------------------- LLM ---
+llm:
+  # ollama | hf | auto | simulated
+  #   ollama    -> CodeLlama-13B-Instruct served by Ollama (default; CPU or GPU)
+  #   hf        -> CodeLlama-13B-Instruct through transformers (CUDA GPU recommended)
+  #   auto      -> Ollama, else HF on GPU; simulator only if allow_simulator is true
+  #   simulated -> offline evidence-extractive simulator (tests / no-model demos only)
+  # The environment variable IMPKR_LLM overrides this value.
+  backend: ollama
+  allow_simulator: false
+  model_name: codellama/CodeLlama-13b-Instruct-hf     # Table V
+  ollama_model: codellama:13b-instruct
+  ollama_url: http://localhost:11434
+  temperature: 0.2                                    # Sec. IV-D
+  top_p: 0.95
+  max_new_tokens: 2048
+  load_in_4bit: false        # set true to fit 13B on a 12-16 GB GPU (bitsandbytes)
+  request_timeout_s: 900
+  # Per-step output budgets (all <= max_new_tokens = 2048, the paper's ceiling).
+  # Short steps such as a ToT thought or a CoVe question do not need 2048 tokens.
+  max_tokens_by_kind: {answer: 320, thought: 80, plan: 120, decompose: 220, cove_q: 60,
+                       cove_a: 120, critique: 150, judge: 40, code: 768, repair: 768}
+  ollama_keep_alive: 60m
+  ollama_num_ctx: 4096
+  # llama.cpp CPU threads (0 = Ollama default). Measured on an i5-13420H (12 threads): 12 -> ~20
+  # prompt tok/s, default -> ~17, 4 -> ~13. Every request uses the same value (a change reloads the model).
+  ollama_num_thread: 12
+  warm_on_start: true        # load CodeLlama when the server starts and keep it loaded while it runs
+
+# --------------------------------------------------------- Embeddings ---
+embeddings:
+  model_name: microsoft/graphcodebert-base            # Table V
+  dim: 768
+  use_transformer: true      # true (GraphCodeBERT, required) | auto | false (hashed n-gram encoder)
+  batch_size: 16
+  max_length: 256
+
+# ---------------------------------------------------------- Retrieval ---
+retrieval:
+  vector:
+    backend: faiss           # faiss-cpu 1.14.2 ; falls back to numpy if faiss missing
+    metric: cosine           # Eq. (9)
+    top_k: 10
+  relational:
+    # ":memory:" = rebuilt per process from the datasets/KB (safe for parallel runs);
+    # use a file path such as data/impkr.sqlite to inspect the tables externally
+    db_path: ":memory:"
+    top_k: 8
+  web:
+    online: true             # true -> live Wikipedia search API (+ local documents); false -> local document search only
+    top_k: 5
+    timeout_s: 6
+    ddg_grace_s: 0.4         # DuckDuckGo is not waited for longer than this after Wikipedia
+    contact: ""              # optional e-mail or URL for the Wikimedia User-Agent (higher rate limits)
+  kg:
+    backend: auto            # auto | neo4j | memory
+    uri: bolt://localhost:7687
+    user: neo4j
+    password_env: NEO4J_PASSWORD     # read from environment, never stored here
+    database: neo4j
+    max_hops: 4              # Table V: 4-hop traversal
+    neighbors_per_step: 12   # Table V: 12 nodes/step
+    top_k: 10
+  # Eq. (10): S_i = a*Rel + b*Conf + g*Div + d*Cons + e*Fresh ; sum = 1
+  fusion_weights: {alpha: 0.35, beta: 0.20, gamma: 0.15, delta: 0.20, eta: 0.10}
+  max_fused: 12
+  # Eq. (11) is a plain softmax over S_i; because S_i lies in [0,1] the weights
+  # would be almost uniform, so scores are divided by this temperature first.
+  fusion_temperature: 0.1
+
+# ------------------------------------------------- Routing (Eqs. 2-8) ---
+routing:
+  # Eq. (3): U_pre = sigmoid(lambda^T x_Q + lambda_0)
+  lambda: [2.2, 0.6, 2.0, 0.5, 0.9]   # weights for [C_Q, T_Q, H_Q, T_M, C_0]
+  lambda_0: -3.0
+  # Eq. (7): U_post = sigmoid(mu^T x_E + mu_0)
+  mu: [2.4, 1.6, -2.6, 2.4]           # weights for [D_E, U_G, Q_E, X_E]
+  mu_0: -0.4
+  tau_U: 0.55                # Algorithm 1 line 9: ToT if U_post >= tau_U
+  tau_low: 0.35              # below -> low uncertainty (retain A_0, CoT)
+  tau_conflict: 0.40         # X_E >= -> cross-source conflict (ToT + Contradiction Analyzer)
+  tau_quality: 0.35          # Q_E <  -> low evidence quality (claim-specific retriever)
+
+# ---------------------------------------------- Reasoning (Eqs. 13-14) ---
+reasoning:
+  cot_candidates: 3          # n candidates sampled for CoT (agent agreement A(O_i))
+  tot_breadth: 3             # b
+  tot_depth: 2               # d
+  tot_keep: 2                # branches kept after pruning per level
+  lambda_s: 0.6              # Eq. (14)
+  lambda_c: 0.4
+
+# ------------------------------------------ Verification (Eqs. 15-19) ---
+verification:
+  nli_model: cross-encoder/nli-deberta-v3-base       # Table V
+  use_nli_model: true        # true (DeBERTa cross-encoder, required) | auto | false (lexical NLI)
+  tau_E: 0.70                # Table IV
+  tau_C: 0.70
+  # Eq. (17): s(c) = clip(a*S_KG + b*S_CoVe + g*S_NLI - d*I_contra)
+  support_weights: {alpha: 0.30, beta: 0.30, gamma: 0.40, delta: 0.50}
+  cove_questions_per_claim: 2
+  max_claims: 5              # up to 4 reasoning claims + the answer claim
+
+# ---------------------------------- Calibration & control (Eqs. 20-24) ---
+calibration:
+  method: platt              # Platt scaling [17]
+  w: [0.5, 0.3, 0.2]         # Eq. (20): w1*V + w2*A + w3*M
+  a: 7.0                     # Eq. (21) defaults; overwritten by fitted params
+  b: -3.6
+  params_path: artifacts/platt_params.json
+  ece_bins: 10
+
+control:
+  tau_V: 0.70                # Table IV
+  tau_c: 0.70
+  tau_R: 0.20
+  tau_abs: 0.40              # Eq. (23) abstention threshold
+  I_max: 3                   # refinement budget
+
+# ------------------------------------------- Fast path (latency budget) ---
+# Factoid questions are first answered by an extractive reader over K* and checked with the
+# same verification, calibration and acceptance test (Eqs. 15-24). Accepted -> answered in
+# well under a second when the evidence is cached; otherwise -> full CodeLlama pipeline.
+fast_path:
+  enabled: true
+  reader_model: deepset/tinyroberta-squad2
+  max_seq_len: 256
+  max_chunks: 8              # passages read per question (plus up to 6 for the held-out CoVe reading)
+  chunk_words: 60
+  min_span_prob: 0.10
+  quantize: true             # int8 dynamic quantisation of the reader for CPU inference
+  external_wait_s: 5.0       # max wait for live Wikidata; slower lookups finish in the background
+  nli_evidence: 6
+
+# ---------------------------------------- Response-time budget (CPU) ---
+# Questions that need CodeLlama (not accepted by the fast path, yes/no, why/how, code) are answered
+# within `seconds` by the budgeted pipeline: one compact CodeLlama call cut at the deadline, a second
+# independent agent (reader / NLI judge) for consensus, verification with Eqs. 15-24 without extra
+# LLM calls, and one refinement only if it still fits. Not accepted in time -> Abstain.
+# enabled: false -> the full pipeline (Planner, CoT x3 / ToT, Critic, LLM CoVe, 3 refinements;
+# 4-6 minutes per question on this CPU). The evaluation scripts always use the full pipeline.
+latency_budget:
+  enabled: true
+  seconds: 30
+  safety_s: 1.5              # kept for finalising the response
+  verify_reserve_s: 3.0      # kept after the CodeLlama call for NLI verification
+  evidence_items: 3          # evidence items in the prompt (full pipeline: 6)
+  evidence_chars: 200        # characters per item (full pipeline: 350)
+  answer_tokens: 48
+  explain_tokens: 56         # why/how: one sentence
+  explain_chars: 320         # why/how: longer evidence excerpts
+  code_tokens: 200
+  external_wait_s: 4.0
+  nli_evidence: 6
+  reason_claims: 2
+
+# Verified-answer cache: accepted answers are reused for the same question (exact, normalised).
+answer_cache:
+  enabled: true
+  ttl_hours: 24              # same freshness window as the live-knowledge cache
+
+# -------------------------------------------------- Offline layer (Fig. 2)
+offline:
+  min_doc_chars: 40
+  min_reliability: 0.5
+  staleness_days: 180
+  versions_dir: artifacts/versions
+
+# -------------------------------------------------------------- Server ---
+server:
+  host: 127.0.0.1
+  port: 8000

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/static/:path*", "destination": "/:path*" }
+  ],
+  "headers": [
+    { "source": "/js/config.js", "headers": [{ "key": "Cache-Control", "value": "no-store" }] }
+  ]
+}

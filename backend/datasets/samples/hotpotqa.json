@@ -1,0 +1,122 @@
+[
+  {
+    "_id": "hp-sample-01", "type": "comparison", "level": "medium",
+    "question": "Which magazine was started first, Arthur's Magazine or First for Women?",
+    "answer": "Arthur's Magazine",
+    "supporting_facts": [["Arthur's Magazine", 0], ["First for Women", 1]],
+    "context": [
+      ["Arthur's Magazine", ["Arthur's Magazine (1844-1846) was an American literary periodical published in Philadelphia in the 19th century.", " It was founded in 1844 by Timothy Shay Arthur."]],
+      ["First for Women", ["First for Women is a woman's magazine published by Bauer Media Group in the USA.", " The magazine was started in 1989."]],
+      ["Godey's Lady's Book", ["Godey's Lady's Book was an American women's magazine published in Philadelphia from 1830 to 1878."]],
+      ["Women's Health", ["Women's Health is a magazine focused on health and wellness that was launched in 2005."]]
+    ]
+  },
+  {
+    "_id": "hp-sample-02", "type": "bridge", "level": "hard",
+    "question": "In what year was the director of Inception born?",
+    "answer": "1970",
+    "supporting_facts": [["Inception", 1], ["Christopher Nolan", 0]],
+    "context": [
+      ["Inception", ["Inception is a 2010 science fiction action film.", " Inception was directed by Christopher Nolan, who also wrote and co-produced it.", " Leonardo DiCaprio plays Dom Cobb, a thief who steals secrets through dream-sharing technology."]],
+      ["Christopher Nolan", ["Christopher Nolan was born on 30 July 1970 in London, England.", " He is a British and American filmmaker known for complex narratives."]],
+      ["Interstellar", ["Interstellar is a 2014 epic science fiction film directed by Christopher Nolan."]],
+      ["Leonardo DiCaprio", ["Leonardo DiCaprio was born on 11 November 1974 in Los Angeles, California."]]
+    ]
+  },
+  {
+    "_id": "hp-sample-03", "type": "comparison", "level": "easy",
+    "question": "Who was born first, Albert Einstein or Niels Bohr?",
+    "answer": "Albert Einstein",
+    "supporting_facts": [["Albert Einstein", 0], ["Niels Bohr", 0]],
+    "context": [
+      ["Albert Einstein", ["Albert Einstein was born on 14 March 1879 in Ulm, in the Kingdom of Wurttemberg.", " He developed the theory of relativity."]],
+      ["Niels Bohr", ["Niels Bohr was born on 7 October 1885 in Copenhagen, Denmark.", " He made foundational contributions to atomic structure and quantum theory."]],
+      ["Max Planck", ["Max Planck was a German theoretical physicist who originated quantum theory."]],
+      ["Solvay Conference", ["The 1927 Solvay Conference brought together Einstein, Bohr and other leading physicists."]]
+    ]
+  },
+  {
+    "_id": "hp-sample-04", "type": "bridge", "level": "medium",
+    "question": "What is the capital of the country where the Eiffel Tower is located?",
+    "answer": "Paris",
+    "supporting_facts": [["Eiffel Tower", 0], ["France", 1]],
+    "context": [
+      ["Eiffel Tower", ["The Eiffel Tower is a wrought-iron lattice tower located in France on the Champ de Mars.", " It was completed in 1889 for the World's Fair."]],
+      ["France", ["France is a country in Western Europe.", " Paris is the capital of France and its largest city."]],
+      ["Lyon", ["Lyon is the third-largest city of France, located at the confluence of the Rhone and the Saone."]],
+      ["Brussels", ["Brussels is the capital of Belgium."]]
+    ]
+  },
+  {
+    "_id": "hp-sample-05", "type": "bridge", "level": "hard",
+    "question": "Which river flows through the city where the Colosseum is located?",
+    "answer": "Tiber",
+    "supporting_facts": [["Colosseum", 0], ["Rome", 1]],
+    "context": [
+      ["Colosseum", ["The Colosseum is an ancient amphitheatre located in the centre of Rome, Italy.", " Construction began under the emperor Vespasian in 72 AD."]],
+      ["Rome", ["Rome is the capital city of Italy.", " The Tiber river flows through Rome."]],
+      ["Florence", ["Florence is a city in Tuscany through which the Arno river flows."]],
+      ["Pantheon", ["The Pantheon is a former Roman temple, now a church, in Rome."]]
+    ]
+  },
+  {
+    "_id": "hp-sample-06", "type": "bridge", "level": "medium",
+    "question": "Who directed the film in which Leonardo DiCaprio played Dom Cobb?",
+    "answer": "Christopher Nolan",
+    "supporting_facts": [["Inception", 1], ["Inception", 2]],
+    "context": [
+      ["Inception", ["Inception is a 2010 science fiction action film.", " Inception was directed by Christopher Nolan, who also wrote and co-produced it.", " Leonardo DiCaprio plays Dom Cobb, a thief who steals secrets through dream-sharing technology."]],
+      ["The Revenant", ["The Revenant is a 2015 film directed by Alejandro G. Inarritu starring Leonardo DiCaprio as Hugh Glass."]],
+      ["Titanic (1997 film)", ["Titanic is a 1997 film directed by James Cameron in which Leonardo DiCaprio played Jack Dawson."]],
+      ["Christopher Nolan", ["Christopher Nolan was born on 30 July 1970 in London, England."]]
+    ]
+  },
+  {
+    "_id": "hp-sample-07", "type": "bridge", "level": "medium",
+    "question": "In which city was the band that released the album Abbey Road formed?",
+    "answer": "Liverpool",
+    "supporting_facts": [["Abbey Road", 0], ["The Beatles", 0]],
+    "context": [
+      ["Abbey Road", ["Abbey Road is the eleventh studio album by the English rock band the Beatles, released in 1969."]],
+      ["The Beatles", ["The Beatles were an English rock band formed in Liverpool in 1960.", " The band comprised John Lennon, Paul McCartney, George Harrison and Ringo Starr."]],
+      ["The Rolling Stones", ["The Rolling Stones are an English rock band formed in London in 1962."]],
+      ["Let It Be", ["Let It Be is the twelfth and final studio album by the Beatles, released in 1970."]]
+    ]
+  },
+  {
+    "_id": "hp-sample-08", "type": "comparison", "level": "easy",
+    "question": "Which film was released later, Titanic or Inception?",
+    "answer": "Inception",
+    "supporting_facts": [["Titanic (1997 film)", 0], ["Inception", 0]],
+    "context": [
+      ["Titanic (1997 film)", ["Titanic is a 1997 film directed by James Cameron in which Leonardo DiCaprio played Jack Dawson."]],
+      ["Inception", ["Inception is a 2010 science fiction action film.", " Inception was directed by Christopher Nolan, who also wrote and co-produced it."]],
+      ["Avatar (2009 film)", ["Avatar is a 2009 science fiction film directed by James Cameron."]],
+      ["Dunkirk (2017 film)", ["Dunkirk is a 2017 war film written and directed by Christopher Nolan."]]
+    ]
+  },
+  {
+    "_id": "hp-sample-09", "type": "bridge", "level": "hard",
+    "question": "Which university did the physicist who developed the theory of relativity teach at in Prague?",
+    "answer": "Charles University",
+    "supporting_facts": [["Albert Einstein", 1], ["Einstein in Prague", 0]],
+    "context": [
+      ["Albert Einstein", ["Albert Einstein was born on 14 March 1879 in Ulm, in the Kingdom of Wurttemberg.", " He developed the theory of relativity."]],
+      ["Einstein in Prague", ["In 1911 Albert Einstein became a full professor at the German part of Charles University in Prague."]],
+      ["Czech Technical University", ["The Czech Technical University in Prague is one of the largest technical universities in Europe."]],
+      ["ETH Zurich", ["ETH Zurich is a public research university in Zurich, Switzerland, where Einstein studied."]]
+    ]
+  },
+  {
+    "_id": "hp-sample-10", "type": "comparison", "level": "medium",
+    "question": "Are both Lyon and Marseille cities in France?",
+    "answer": "yes",
+    "supporting_facts": [["Lyon", 0], ["Marseille", 0]],
+    "context": [
+      ["Lyon", ["Lyon is the third-largest city of France, located at the confluence of the Rhone and the Saone."]],
+      ["Marseille", ["Marseille is a port city in southern France on the Mediterranean coast."]],
+      ["Geneva", ["Geneva is a city in Switzerland on the southern tip of Lake Geneva."]],
+      ["Turin", ["Turin is a city in northern Italy, capital of the Piedmont region."]]
+    ]
+  }
+]

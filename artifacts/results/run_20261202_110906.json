@@ -1,0 +1,2341 @@
+{
+ "meta": {
+  "started": "2026-12-02T10:26:13",
+  "seeds": [
+   42
+  ],
+  "llm": "codellama:13b-instruct (ollama)",
+  "simulated": false,
+  "encoder": "microsoft/graphcodebert-base",
+  "nli": "cross-encoder/nli-deberta-v3-base",
+  "vector": "faiss-cpu 1.14.2 IndexFlatIP",
+  "kg": "in-memory graph",
+  "datasets": [
+   "hotpotqa",
+   "strategyqa",
+   "humaneval",
+   "mbpp",
+   "defects4j",
+   "quixbugs"
+  ],
+  "limit": 2,
+  "seconds": 2573.5
+ },
+ "paper": {
+  "table_vii": {
+   "HotpotQA": {
+    "accuracy": 91.2,
+    "hr_ci": [
+     9.6,
+     10.0
+    ],
+    "kgs": 0.91,
+    "ece": 0.071,
+    "trust_ci": [
+     0.85,
+     0.93
+    ],
+    "latency": 980
+   },
+   "StrategyQA": {
+    "accuracy": 91.3,
+    "hr_ci": [
+     9.2,
+     10.0
+    ],
+    "kgs": 0.9,
+    "ece": 0.068,
+    "trust_ci": [
+     0.85,
+     0.93
+    ],
+    "latency": 900
+   },
+   "HumanEval": {
+    "accuracy": 87.0,
+    "hr_ci": [
+     6.8,
+     8.4
+    ],
+    "kgs": 0.88,
+    "ece": 0.079,
+    "trust_ci": [
+     0.84,
+     0.96
+    ],
+    "latency": 880
+   },
+   "MBPP": {
+    "accuracy": 85.0,
+    "hr_ci": [
+     8.0,
+     8.8
+    ],
+    "kgs": 0.86,
+    "ece": 0.086,
+    "trust_ci": [
+     0.84,
+     0.92
+    ],
+    "latency": 850
+   },
+   "Defects4J": {
+    "accuracy": 94.8,
+    "hr_ci": [
+     5.0,
+     7.4
+    ],
+    "kgs": 0.94,
+    "ece": 0.058,
+    "trust_ci": [
+     0.86,
+     0.92
+    ],
+    "latency": 1000
+   },
+   "QuixBugs": {
+    "accuracy": 92.5,
+    "hr_ci": [
+     6.4,
+     7.8
+    ],
+    "kgs": 0.92,
+    "ece": 0.063,
+    "trust_ci": [
+     0.86,
+     0.9
+    ],
+    "latency": 910
+   }
+  },
+  "table_viii": [
+   {
+    "method": "Vanilla RAG",
+    "accuracy": 74.2,
+    "hr": 14.2,
+    "latency": 1120,
+    "f1": 0.765,
+    "trust": 0.585
+   },
+   {
+    "method": "ReAct",
+    "accuracy": 78.5,
+    "hr": 11.8,
+    "latency": 1350,
+    "f1": 0.804,
+    "trust": 0.65
+   },
+   {
+    "method": "Self-RAG",
+    "accuracy": 83.4,
+    "hr": 8.5,
+    "latency": 1580,
+    "f1": 0.851,
+    "trust": 0.742
+   },
+   {
+    "method": "GraphRAG",
+    "accuracy": 85.6,
+    "hr": 6.8,
+    "latency": 1940,
+    "f1": 0.87,
+    "trust": 0.795
+   },
+   {
+    "method": "RAPTOR-RAG",
+    "accuracy": 86.2,
+    "hr": 6.4,
+    "latency": 2100,
+    "f1": 0.878,
+    "trust": 0.804
+   },
+   {
+    "method": "LightRAG",
+    "accuracy": 86.8,
+    "hr": 6.2,
+    "latency": 1910,
+    "f1": 0.881,
+    "trust": 0.812
+   },
+   {
+    "method": "AgentVerse",
+    "accuracy": 83.9,
+    "hr": 8.1,
+    "latency": 2980,
+    "f1": 0.845,
+    "trust": 0.748
+   },
+   {
+    "method": "Graph-of-Thought",
+    "accuracy": 85.5,
+    "hr": 7.1,
+    "latency": 3410,
+    "f1": 0.869,
+    "trust": 0.781
+   },
+   {
+    "method": "IMPKR-AGENT",
+    "accuracy": 90.3,
+    "hr": 8.1,
+    "latency": 920,
+    "f1": 0.942,
+    "trust": 0.912
+   }
+  ],
+  "table_ix": [
+   {
+    "strategy": "Single Source",
+    "p": 0.71,
+    "r": 0.65,
+    "f1": 0.68,
+    "sd": 0.52,
+    "time": 520
+   },
+   {
+    "strategy": "Sequential RAG",
+    "p": 0.74,
+    "r": 0.69,
+    "f1": 0.71,
+    "sd": 0.6,
+    "time": 780
+   },
+   {
+    "strategy": "Hybrid Retrieval",
+    "p": 0.79,
+    "r": 0.74,
+    "f1": 0.76,
+    "sd": 0.68,
+    "time": 820
+   },
+   {
+    "strategy": "Sequential Heterogeneous Retrieval",
+    "p": 0.82,
+    "r": 0.77,
+    "f1": 0.79,
+    "sd": 0.73,
+    "time": 880
+   },
+   {
+    "strategy": "Parallel Heterogeneous Retrieval",
+    "p": 0.85,
+    "r": 0.81,
+    "f1": 0.83,
+    "sd": 0.83,
+    "time": 640
+   }
+  ],
+  "table_x": [
+   {
+    "config": "Fixed CoT",
+    "tot": 0,
+    "agents": 3.0,
+    "accuracy": 76.5,
+    "latency": 920
+   },
+   {
+    "config": "Fixed ToT",
+    "tot": 100,
+    "agents": 5.0,
+    "accuracy": 88.0,
+    "latency": 1650
+   },
+   {
+    "config": "Fixed Multi-Agent",
+    "tot": 100,
+    "agents": 5.0,
+    "accuracy": 89.1,
+    "latency": 1820
+   },
+   {
+    "config": "Sequential Multi-Agent",
+    "tot": 100,
+    "agents": 5.0,
+    "accuracy": 85.4,
+    "latency": 1780
+   },
+   {
+    "config": "IMPKR-AGENT",
+    "tot": 38,
+    "agents": 3.7,
+    "accuracy": 90.3,
+    "latency": 920
+   }
+  ],
+  "table_xi": [
+   {
+    "component": "Parallel Retrieval",
+    "d_acc": -5.1,
+    "d_hr": 4.7,
+    "d_lat": 260,
+    "d_trust": -0.06
+   },
+   {
+    "component": "Multi-Agent Reasoning",
+    "d_acc": -8.2,
+    "d_hr": 8.0,
+    "d_lat": 30,
+    "d_trust": -0.09
+   },
+   {
+    "component": "Claim Verification",
+    "d_acc": -12.9,
+    "d_hr": 12.8,
+    "d_lat": -10,
+    "d_trust": -0.15
+   },
+   {
+    "component": "Confidence-Aware Selection",
+    "d_acc": -10.4,
+    "d_hr": 9.9,
+    "d_lat": 15,
+    "d_trust": -0.18
+   },
+   {
+    "component": "Consensus Mechanism",
+    "d_acc": -7.6,
+    "d_hr": 6.5,
+    "d_lat": 20,
+    "d_trust": -0.11
+   }
+  ],
+  "headline": {
+   "decision_accuracy": 90.3,
+   "hallucination_rate": 8.1,
+   "trust": 0.912,
+   "latency_ms": 920,
+   "consensus_agreement": 0.87,
+   "reasoning_consistency": 0.89,
+   "error_propagation": 0.11
+  }
+ },
+ "vii": {
+  "HotpotQA": {
+   "accuracy": {
+    "mean": 100.0,
+    "sd": 0.0,
+    "ci": [
+     100.0,
+     100.0
+    ]
+   },
+   "accuracy_if_forced": {
+    "mean": 100.0,
+    "sd": 0.0,
+    "ci": [
+     100.0,
+     100.0
+    ]
+   },
+   "answer_f1": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "ci": [
+     1.0,
+     1.0
+    ]
+   },
+   "hr": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ]
+   },
+   "kgs": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "ci": [
+     1.0,
+     1.0
+    ]
+   },
+   "claim_precision": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "ci": [
+     1.0,
+     1.0
+    ]
+   },
+   "claim_recall": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "ci": [
+     1.0,
+     1.0
+    ]
+   },
+   "claim_f1": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "ci": [
+     1.0,
+     1.0
+    ]
+   },
+   "ece": {
+    "mean": 0.0639983247642113,
+    "sd": 0.0,
+    "ci": [
+     0.0639983247642113,
+     0.0639983247642113
+    ]
+   },
+   "brier": {
+    "mean": 0.004095785572625461,
+    "sd": 0.0,
+    "ci": [
+     0.004095785572625461,
+     0.004095785572625461
+    ]
+   },
+   "trust": {
+    "mean": 0.9360016752357887,
+    "sd": 0.0,
+    "ci": [
+     0.9360016752357887,
+     0.9360016752357887
+    ]
+   },
+   "latency_ms": {
+    "mean": 183796.4,
+    "sd": 0.0,
+    "ci": [
+     183796.4,
+     183796.4
+    ]
+   },
+   "llm_calls": {
+    "mean": 9.0,
+    "sd": 0.0,
+    "ci": [
+     9.0,
+     9.0
+    ]
+   },
+   "tokens": {
+    "mean": 2334.0,
+    "sd": 0.0,
+    "ci": [
+     2334.0,
+     2334.0
+    ]
+   },
+   "source_diversity": {
+    "mean": 0.6622301466508207,
+    "sd": 0.0,
+    "ci": [
+     0.6622301466508207,
+     0.6622301466508207
+    ]
+   },
+   "tot_rate": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ]
+   },
+   "agents_per_query": {
+    "mean": 3.0,
+    "sd": 0.0,
+    "ci": [
+     3.0,
+     3.0
+    ]
+   },
+   "conditional_activation": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ]
+   },
+   "refinement_iterations": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "ci": [
+     1.0,
+     1.0
+    ]
+   },
+   "response_control": {
+    "Accept": 1.0,
+    "Refine": 0.0,
+    "Abstain": 0.0
+   },
+   "latency_decomposition": {
+    "L_retrieval": 8960.1,
+    "L_reason": 70695.1,
+    "L_verify": 104134.1,
+    "L_refine": 0.0,
+    "L_overhead": 7.1,
+    "L_par": 8953.02
+   },
+   "risk_coverage": [
+    {
+     "tau": 0.0,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.05,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.1,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.15,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.2,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.25,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.3,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.35,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.4,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.45,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.5,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.55,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.6,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.65,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.7,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.75,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.8,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.85,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.9,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.95,
+     "coverage": 0.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 1.0,
+     "coverage": 0.0,
+     "risk": 0.0
+    }
+   ],
+   "reliability_diagram": [
+    {
+     "bin": "0.0-0.1",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.1-0.2",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.2-0.3",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.3-0.4",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.4-0.5",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.5-0.6",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.6-0.7",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.7-0.8",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.8-0.9",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.9-1.0",
+     "n": 1,
+     "acc": 1.0,
+     "conf": 0.9360016752357887
+    }
+   ],
+   "n": 1,
+   "seeds": 1
+  },
+  "StrategyQA": {
+   "accuracy": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ]
+   },
+   "accuracy_if_forced": {
+    "mean": 100.0,
+    "sd": 0.0,
+    "ci": [
+     100.0,
+     100.0
+    ]
+   },
+   "answer_f1": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "ci": [
+     1.0,
+     1.0
+    ]
+   },
+   "hr": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ]
+   },
+   "kgs": {
+    "mean": 0.5,
+    "sd": 0.0,
+    "ci": [
+     0.5,
+     0.5
+    ]
+   },
+   "claim_precision": {
+    "mean": 0.5,
+    "sd": 0.0,
+    "ci": [
+     0.5,
+     0.5
+    ]
+   },
+   "claim_recall": {
+    "mean": 0.5,
+    "sd": 0.0,
+    "ci": [
+     0.5,
+     0.5
+    ]
+   },
+   "claim_f1": {
+    "mean": 0.5,
+    "sd": 0.0,
+    "ci": [
+     0.5,
+     0.5
+    ]
+   },
+   "ece": {
+    "mean": 0.7330002862043702,
+    "sd": 0.0,
+    "ci": [
+     0.7330002862043702,
+     0.7330002862043702
+    ]
+   },
+   "brier": {
+    "mean": 0.5372894195756887,
+    "sd": 0.0,
+    "ci": [
+     0.5372894195756887,
+     0.5372894195756887
+    ]
+   },
+   "trust": {
+    "mean": 0.7330002862043702,
+    "sd": 0.0,
+    "ci": [
+     0.7330002862043702,
+     0.7330002862043702
+    ]
+   },
+   "latency_ms": {
+    "mean": 795383.7,
+    "sd": 0.0,
+    "ci": [
+     795383.7,
+     795383.7
+    ]
+   },
+   "llm_calls": {
+    "mean": 29.0,
+    "sd": 0.0,
+    "ci": [
+     29.0,
+     29.0
+    ]
+   },
+   "tokens": {
+    "mean": 6613.0,
+    "sd": 0.0,
+    "ci": [
+     6613.0,
+     6613.0
+    ]
+   },
+   "source_diversity": {
+    "mean": 0.4083445441575104,
+    "sd": 0.0,
+    "ci": [
+     0.4083445441575104,
+     0.4083445441575104
+    ]
+   },
+   "tot_rate": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ]
+   },
+   "agents_per_query": {
+    "mean": 3.0,
+    "sd": 0.0,
+    "ci": [
+     3.0,
+     3.0
+    ]
+   },
+   "conditional_activation": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ]
+   },
+   "refinement_iterations": {
+    "mean": 3.0,
+    "sd": 0.0,
+    "ci": [
+     3.0,
+     3.0
+    ]
+   },
+   "response_control": {
+    "Accept": 0.0,
+    "Refine": 0.0,
+    "Abstain": 1.0
+   },
+   "latency_decomposition": {
+    "L_retrieval": 6309.3,
+    "L_reason": 117559.4,
+    "L_verify": 536487.7,
+    "L_refine": 135016.5,
+    "L_overhead": 10.8,
+    "L_par": 6306.37
+   },
+   "risk_coverage": [
+    {
+     "tau": 0.0,
+     "coverage": 1.0,
+     "risk": 1.0
+    },
+    {
+     "tau": 0.05,
+     "coverage": 1.0,
+     "risk": 1.0
+    },
+    {
+     "tau": 0.1,
+     "coverage": 1.0,
+     "risk": 1.0
+    },
+    {
+     "tau": 0.15,
+     "coverage": 1.0,
+     "risk": 1.0
+    },
+    {
+     "tau": 0.2,
+     "coverage": 1.0,
+     "risk": 1.0
+    },
+    {
+     "tau": 0.25,
+     "coverage": 1.0,
+     "risk": 1.0
+    },
+    {
+     "tau": 0.3,
+     "coverage": 1.0,
+     "risk": 1.0
+    },
+    {
+     "tau": 0.35,
+     "coverage": 1.0,
+     "risk": 1.0
+    },
+    {
+     "tau": 0.4,
+     "coverage": 1.0,
+     "risk": 1.0
+    },
+    {
+     "tau": 0.45,
+     "coverage": 1.0,
+     "risk": 1.0
+    },
+    {
+     "tau": 0.5,
+     "coverage": 1.0,
+     "risk": 1.0
+    },
+    {
+     "tau": 0.55,
+     "coverage": 1.0,
+     "risk": 1.0
+    },
+    {
+     "tau": 0.6,
+     "coverage": 1.0,
+     "risk": 1.0
+    },
+    {
+     "tau": 0.65,
+     "coverage": 1.0,
+     "risk": 1.0
+    },
+    {
+     "tau": 0.7,
+     "coverage": 1.0,
+     "risk": 1.0
+    },
+    {
+     "tau": 0.75,
+     "coverage": 0.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.8,
+     "coverage": 0.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.85,
+     "coverage": 0.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.9,
+     "coverage": 0.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.95,
+     "coverage": 0.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 1.0,
+     "coverage": 0.0,
+     "risk": 0.0
+    }
+   ],
+   "reliability_diagram": [
+    {
+     "bin": "0.0-0.1",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.1-0.2",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.2-0.3",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.3-0.4",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.4-0.5",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.5-0.6",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.6-0.7",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.7-0.8",
+     "n": 1,
+     "acc": 0.0,
+     "conf": 0.7330002862043702
+    },
+    {
+     "bin": "0.8-0.9",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.9-1.0",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    }
+   ],
+   "n": 1,
+   "seeds": 1
+  },
+  "HumanEval": {
+   "accuracy": {
+    "mean": 100.0,
+    "sd": 0.0,
+    "ci": [
+     100.0,
+     100.0
+    ]
+   },
+   "accuracy_if_forced": {
+    "mean": 100.0,
+    "sd": 0.0,
+    "ci": [
+     100.0,
+     100.0
+    ]
+   },
+   "answer_f1": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "ci": [
+     1.0,
+     1.0
+    ]
+   },
+   "hr": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ]
+   },
+   "kgs": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "ci": [
+     1.0,
+     1.0
+    ]
+   },
+   "claim_precision": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "ci": [
+     1.0,
+     1.0
+    ]
+   },
+   "claim_recall": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "ci": [
+     1.0,
+     1.0
+    ]
+   },
+   "claim_f1": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "ci": [
+     1.0,
+     1.0
+    ]
+   },
+   "ece": {
+    "mean": 0.05262038224195276,
+    "sd": 0.0,
+    "ci": [
+     0.05262038224195276,
+     0.05262038224195276
+    ]
+   },
+   "brier": {
+    "mean": 0.002768904627289217,
+    "sd": 0.0,
+    "ci": [
+     0.002768904627289217,
+     0.002768904627289217
+    ]
+   },
+   "trust": {
+    "mean": 0.9473796177580472,
+    "sd": 0.0,
+    "ci": [
+     0.9473796177580472,
+     0.9473796177580472
+    ]
+   },
+   "latency_ms": {
+    "mean": 216664.2,
+    "sd": 0.0,
+    "ci": [
+     216664.2,
+     216664.2
+    ]
+   },
+   "llm_calls": {
+    "mean": 3.0,
+    "sd": 0.0,
+    "ci": [
+     3.0,
+     3.0
+    ]
+   },
+   "tokens": {
+    "mean": 1796.0,
+    "sd": 0.0,
+    "ci": [
+     1796.0,
+     1796.0
+    ]
+   },
+   "source_diversity": {
+    "mean": 0.9038817882085972,
+    "sd": 0.0,
+    "ci": [
+     0.9038817882085972,
+     0.9038817882085972
+    ]
+   },
+   "tot_rate": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ]
+   },
+   "agents_per_query": {
+    "mean": 5.0,
+    "sd": 0.0,
+    "ci": [
+     5.0,
+     5.0
+    ]
+   },
+   "conditional_activation": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "ci": [
+     1.0,
+     1.0
+    ]
+   },
+   "refinement_iterations": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "ci": [
+     1.0,
+     1.0
+    ]
+   },
+   "response_control": {
+    "Accept": 1.0,
+    "Refine": 0.0,
+    "Abstain": 0.0
+   },
+   "latency_decomposition": {
+    "L_retrieval": 193.3,
+    "L_reason": 216431.9,
+    "L_verify": 25.8,
+    "L_refine": 0.0,
+    "L_overhead": 13.3,
+    "L_par": 157.39
+   },
+   "risk_coverage": [
+    {
+     "tau": 0.0,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.05,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.1,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.15,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.2,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.25,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.3,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.35,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.4,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.45,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.5,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.55,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.6,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.65,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.7,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.75,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.8,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.85,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.9,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.95,
+     "coverage": 0.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 1.0,
+     "coverage": 0.0,
+     "risk": 0.0
+    }
+   ],
+   "reliability_diagram": [
+    {
+     "bin": "0.0-0.1",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.1-0.2",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.2-0.3",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.3-0.4",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.4-0.5",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.5-0.6",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.6-0.7",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.7-0.8",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.8-0.9",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.9-1.0",
+     "n": 1,
+     "acc": 1.0,
+     "conf": 0.9473796177580472
+    }
+   ],
+   "n": 1,
+   "seeds": 1
+  },
+  "MBPP": {
+   "accuracy": {
+    "mean": 100.0,
+    "sd": 0.0,
+    "ci": [
+     100.0,
+     100.0
+    ]
+   },
+   "accuracy_if_forced": {
+    "mean": 100.0,
+    "sd": 0.0,
+    "ci": [
+     100.0,
+     100.0
+    ]
+   },
+   "answer_f1": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "ci": [
+     1.0,
+     1.0
+    ]
+   },
+   "hr": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ]
+   },
+   "kgs": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "ci": [
+     1.0,
+     1.0
+    ]
+   },
+   "claim_precision": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "ci": [
+     1.0,
+     1.0
+    ]
+   },
+   "claim_recall": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "ci": [
+     1.0,
+     1.0
+    ]
+   },
+   "claim_f1": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "ci": [
+     1.0,
+     1.0
+    ]
+   },
+   "ece": {
+    "mean": 0.04226899415444296,
+    "sd": 0.0,
+    "ci": [
+     0.04226899415444296,
+     0.04226899415444296
+    ]
+   },
+   "brier": {
+    "mean": 0.0017866678668283333,
+    "sd": 0.0,
+    "ci": [
+     0.0017866678668283333,
+     0.0017866678668283333
+    ]
+   },
+   "trust": {
+    "mean": 0.957731005845557,
+    "sd": 0.0,
+    "ci": [
+     0.957731005845557,
+     0.957731005845557
+    ]
+   },
+   "latency_ms": {
+    "mean": 520693.8,
+    "sd": 0.0,
+    "ci": [
+     520693.8,
+     520693.8
+    ]
+   },
+   "llm_calls": {
+    "mean": 5.0,
+    "sd": 0.0,
+    "ci": [
+     5.0,
+     5.0
+    ]
+   },
+   "tokens": {
+    "mean": 3270.0,
+    "sd": 0.0,
+    "ci": [
+     3270.0,
+     3270.0
+    ]
+   },
+   "source_diversity": {
+    "mean": 0.8889924521298744,
+    "sd": 0.0,
+    "ci": [
+     0.8889924521298744,
+     0.8889924521298744
+    ]
+   },
+   "tot_rate": {
+    "mean": 100.0,
+    "sd": 0.0,
+    "ci": [
+     100.0,
+     100.0
+    ]
+   },
+   "agents_per_query": {
+    "mean": 5.0,
+    "sd": 0.0,
+    "ci": [
+     5.0,
+     5.0
+    ]
+   },
+   "conditional_activation": {
+    "mean": 2.0,
+    "sd": 0.0,
+    "ci": [
+     2.0,
+     2.0
+    ]
+   },
+   "refinement_iterations": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "ci": [
+     1.0,
+     1.0
+    ]
+   },
+   "response_control": {
+    "Accept": 1.0,
+    "Refine": 0.0,
+    "Abstain": 0.0
+   },
+   "latency_decomposition": {
+    "L_retrieval": 123.5,
+    "L_reason": 520561.0,
+    "L_verify": 3.9,
+    "L_refine": 0.0,
+    "L_overhead": 5.4,
+    "L_par": 122.8
+   },
+   "risk_coverage": [
+    {
+     "tau": 0.0,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.05,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.1,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.15,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.2,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.25,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.3,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.35,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.4,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.45,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.5,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.55,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.6,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.65,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.7,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.75,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.8,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.85,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.9,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.95,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 1.0,
+     "coverage": 0.0,
+     "risk": 0.0
+    }
+   ],
+   "reliability_diagram": [
+    {
+     "bin": "0.0-0.1",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.1-0.2",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.2-0.3",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.3-0.4",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.4-0.5",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.5-0.6",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.6-0.7",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.7-0.8",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.8-0.9",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.9-1.0",
+     "n": 1,
+     "acc": 1.0,
+     "conf": 0.957731005845557
+    }
+   ],
+   "n": 1,
+   "seeds": 1
+  },
+  "Defects4J": {
+   "accuracy": {
+    "mean": 100.0,
+    "sd": 0.0,
+    "ci": [
+     100.0,
+     100.0
+    ]
+   },
+   "accuracy_if_forced": {
+    "mean": 100.0,
+    "sd": 0.0,
+    "ci": [
+     100.0,
+     100.0
+    ]
+   },
+   "answer_f1": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "ci": [
+     1.0,
+     1.0
+    ]
+   },
+   "hr": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ]
+   },
+   "kgs": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "ci": [
+     1.0,
+     1.0
+    ]
+   },
+   "claim_precision": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "ci": [
+     1.0,
+     1.0
+    ]
+   },
+   "claim_recall": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "ci": [
+     1.0,
+     1.0
+    ]
+   },
+   "claim_f1": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "ci": [
+     1.0,
+     1.0
+    ]
+   },
+   "ece": {
+    "mean": 0.043302799481043874,
+    "sd": 0.0,
+    "ci": [
+     0.043302799481043874,
+     0.043302799481043874
+    ]
+   },
+   "brier": {
+    "mean": 0.0018751324428954936,
+    "sd": 0.0,
+    "ci": [
+     0.0018751324428954936,
+     0.0018751324428954936
+    ]
+   },
+   "trust": {
+    "mean": 0.9566972005189561,
+    "sd": 0.0,
+    "ci": [
+     0.9566972005189561,
+     0.9566972005189561
+    ]
+   },
+   "latency_ms": {
+    "mean": 713563.8,
+    "sd": 0.0,
+    "ci": [
+     713563.8,
+     713563.8
+    ]
+   },
+   "llm_calls": {
+    "mean": 3.0,
+    "sd": 0.0,
+    "ci": [
+     3.0,
+     3.0
+    ]
+   },
+   "tokens": {
+    "mean": 1685.0,
+    "sd": 0.0,
+    "ci": [
+     1685.0,
+     1685.0
+    ]
+   },
+   "source_diversity": {
+    "mean": 0.8348683589017412,
+    "sd": 0.0,
+    "ci": [
+     0.8348683589017412,
+     0.8348683589017412
+    ]
+   },
+   "tot_rate": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ]
+   },
+   "agents_per_query": {
+    "mean": 4.0,
+    "sd": 0.0,
+    "ci": [
+     4.0,
+     4.0
+    ]
+   },
+   "conditional_activation": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "ci": [
+     1.0,
+     1.0
+    ]
+   },
+   "refinement_iterations": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "ci": [
+     1.0,
+     1.0
+    ]
+   },
+   "response_control": {
+    "Accept": 1.0,
+    "Refine": 0.0,
+    "Abstain": 0.0
+   },
+   "latency_decomposition": {
+    "L_retrieval": 740.3,
+    "L_reason": 712812.2,
+    "L_verify": 4.4,
+    "L_refine": 0.0,
+    "L_overhead": 6.8,
+    "L_par": 736.05
+   },
+   "risk_coverage": [
+    {
+     "tau": 0.0,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.05,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.1,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.15,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.2,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.25,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.3,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.35,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.4,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.45,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.5,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.55,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.6,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.65,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.7,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.75,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.8,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.85,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.9,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.95,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 1.0,
+     "coverage": 0.0,
+     "risk": 0.0
+    }
+   ],
+   "reliability_diagram": [
+    {
+     "bin": "0.0-0.1",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.1-0.2",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.2-0.3",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.3-0.4",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.4-0.5",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.5-0.6",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.6-0.7",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.7-0.8",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.8-0.9",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.9-1.0",
+     "n": 1,
+     "acc": 1.0,
+     "conf": 0.9566972005189561
+    }
+   ],
+   "n": 1,
+   "seeds": 1
+  },
+  "QuixBugs": {
+   "accuracy": {
+    "mean": 100.0,
+    "sd": 0.0,
+    "ci": [
+     100.0,
+     100.0
+    ]
+   },
+   "accuracy_if_forced": {
+    "mean": 100.0,
+    "sd": 0.0,
+    "ci": [
+     100.0,
+     100.0
+    ]
+   },
+   "answer_f1": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "ci": [
+     1.0,
+     1.0
+    ]
+   },
+   "hr": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ]
+   },
+   "kgs": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "ci": [
+     1.0,
+     1.0
+    ]
+   },
+   "claim_precision": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "ci": [
+     1.0,
+     1.0
+    ]
+   },
+   "claim_recall": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "ci": [
+     1.0,
+     1.0
+    ]
+   },
+   "claim_f1": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "ci": [
+     1.0,
+     1.0
+    ]
+   },
+   "ece": {
+    "mean": 0.043799986906449595,
+    "sd": 0.0,
+    "ci": [
+     0.043799986906449595,
+     0.043799986906449595
+    ]
+   },
+   "brier": {
+    "mean": 0.001918438853005156,
+    "sd": 0.0,
+    "ci": [
+     0.001918438853005156,
+     0.001918438853005156
+    ]
+   },
+   "trust": {
+    "mean": 0.9562000130935504,
+    "sd": 0.0,
+    "ci": [
+     0.9562000130935504,
+     0.9562000130935504
+    ]
+   },
+   "latency_ms": {
+    "mean": 149562.0,
+    "sd": 0.0,
+    "ci": [
+     149562.0,
+     149562.0
+    ]
+   },
+   "llm_calls": {
+    "mean": 3.0,
+    "sd": 0.0,
+    "ci": [
+     3.0,
+     3.0
+    ]
+   },
+   "tokens": {
+    "mean": 1752.0,
+    "sd": 0.0,
+    "ci": [
+     1752.0,
+     1752.0
+    ]
+   },
+   "source_diversity": {
+    "mean": 0.5474571592060488,
+    "sd": 0.0,
+    "ci": [
+     0.5474571592060488,
+     0.5474571592060488
+    ]
+   },
+   "tot_rate": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ]
+   },
+   "agents_per_query": {
+    "mean": 4.0,
+    "sd": 0.0,
+    "ci": [
+     4.0,
+     4.0
+    ]
+   },
+   "conditional_activation": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ]
+   },
+   "refinement_iterations": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "ci": [
+     1.0,
+     1.0
+    ]
+   },
+   "response_control": {
+    "Accept": 1.0,
+    "Refine": 0.0,
+    "Abstain": 0.0
+   },
+   "latency_decomposition": {
+    "L_retrieval": 717.7,
+    "L_reason": 148834.3,
+    "L_verify": 5.0,
+    "L_refine": 0.0,
+    "L_overhead": 5.1,
+    "L_par": 714.63
+   },
+   "risk_coverage": [
+    {
+     "tau": 0.0,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.05,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.1,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.15,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.2,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.25,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.3,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.35,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.4,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.45,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.5,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.55,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.6,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.65,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.7,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.75,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.8,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.85,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.9,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 0.95,
+     "coverage": 1.0,
+     "risk": 0.0
+    },
+    {
+     "tau": 1.0,
+     "coverage": 0.0,
+     "risk": 0.0
+    }
+   ],
+   "reliability_diagram": [
+    {
+     "bin": "0.0-0.1",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.1-0.2",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.2-0.3",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.3-0.4",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.4-0.5",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.5-0.6",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.6-0.7",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.7-0.8",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.8-0.9",
+     "n": 0,
+     "acc": null,
+     "conf": null
+    },
+    {
+     "bin": "0.9-1.0",
+     "n": 1,
+     "acc": 1.0,
+     "conf": 0.9562000130935504
+    }
+   ],
+   "n": 1,
+   "seeds": 1
+  }
+ }
+}

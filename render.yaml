@@ -1,0 +1,16 @@
+# Render Blueprint: the IMPKR-AGENT API as a Docker web service.
+# CodeLlama-13B (Ollama) must be reachable at OLLAMA_URL; set it in the Render dashboard.
+services:
+  - type: web
+    name: impkr-agent
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: standard            # 2 GB RAM: GraphCodeBERT + DeBERTa + reader + FAISS do not fit in 512 MB
+    healthCheckPath: /api/status
+    envVars:
+      - key: IMPKR_LLM
+        value: ollama
+      - key: OLLAMA_URL
+        sync: false           # e.g. https://<your-ollama-host>:11434 — entered in the dashboard
+      - key: NEO4J_PASSWORD
+        sync: false           # optional; without Neo4j the in-memory knowledge graph is used
