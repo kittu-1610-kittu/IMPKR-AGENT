@@ -110,6 +110,12 @@ class BudgetPath:
                 lat["retrieval"] = (time.perf_counter() - t) * 1000
                 bb.event("agent_done", {"agent": "Retriever", "ms": round(lat["retrieval"], 1)})
                 a.emit_evidence(bb, bund, k_star)
+            if not code:
+                kept = self.unshadowed(q, k_star)
+                if len(kept) < len(k_star):
+                    bb.event("budget", {"set_aside": [e.title for e in k_star if e not in kept],
+                                        "message": "pages about a longer name than the one asked about"})
+                    k_star = kept
             # ---------------- lines 6, 8-14: U_post, pi_post (computed and reported)
             U_post = a.router.u_post(bund.x_e)
             d1 = a.router.pi_post(d0, U_post, bund.x_e_named)
@@ -352,6 +358,59 @@ class BudgetPath:
                 out.append(ent)
         return out
 
+    @staticmethod
+    def unshadowed(q: str, k_star) -> list:
+        """K* without pages about a longer name built on the question's name when the page for that
+        exact name is present: for 'When was the Taj Mahal built?' with a 'Taj Mahal' page, the pages
+        'Taj Mahal Palace Hotel' and 'Taj Mahal (1963 film)' are about something else."""
+        def core(title: str) -> str:
+            return re.sub(r"\s*\(.*?\)\s*", " ", title or "").strip().lower()
+        ql = q.lower()
+        exact = {core(e.title) for e in k_star if e.title and "(" not in e.title and len(core(e.title)) > 3
+                 and re.search(rf"\b{re.escape(core(e.title))}\b", ql)}
+        out = []
+        for e in k_star:
+            c, t = core(e.title), (e.title or "").lower()
+            longer = e.source == "web" and any(
+                (c.startswith(x + " ") and c not in ql) or (c == x and "(" in t) for x in exact)
+            if not longer:
+                out.append(e)
+        return out or list(k_star)
+
+    @staticmethod
+    def unbridged(q: str, answer: str, prem: str, texts: list[str]) -> bool:
+        """True when `prem` joins sentences of several documents without a real bridge: the
+        sentence that names the answer and the sentence that names the question's entities share
+        no entity except the question's own.  'Titanic was directed by James Cameron; DiCaprio
+        played Jack Dawson' + 'In Inception DiCaprio plays Dom Cobb' share only DiCaprio, so they do
+        not show who directed the Dom Cobb film; 'The Colosseum is in Rome' + 'The Tiber flows
+        through Rome' are bridged by Rome."""
+        if not prem or any(prem in t for t in texts):
+            return False                                   # one document: the grounding check covers it
+        a_toks = [t for t in T.content_tokens(str(answer)) if len(t) > 2]
+        q_ents = [e for e in T.entities(q)]
+        if not a_toks or not q_ents:
+            return False
+        sents = T.sentences(prem) or [prem]
+        low = [s.lower() for s in sents]
+        a_idx = [i for i, s in enumerate(low) if all(t in s for t in a_toks)]
+        q_idx = [i for i, s in enumerate(low) if any(e.lower() in s for e in q_ents)]
+        if not a_idx or any(i in q_idx and all(e.lower() in low[i] for e in q_ents) for i in a_idx):
+            return False                                   # the answer sentence itself names the question
+        q_low = q.lower()
+
+        def own(s: str) -> set[str]:
+            names = {e.lower() for e in T.entities(s)} | {w.lower() for w in re.findall(r"\b[A-Z][a-z]{2,}\b", s)}
+            return {n for n in names if n not in T.STOP and n not in ("this", "these", "those", "there", "here")}
+        for i in a_idx:
+            for j in q_idx:
+                if i == j:
+                    continue
+                shared = {e for e in own(sents[i]) & own(sents[j]) if e not in q_low}
+                if shared:
+                    return False
+        return True
+
     @classmethod
     def ungrounded(cls, q: str, k_star) -> list[str]:
         """Named entities of the question that no evidence item mentions."""
@@ -402,6 +461,9 @@ class BudgetPath:
             missing = ([] if c.kind != "answer" else
                        self.missing_in(q, " ".join(texts)) if inst.task_type == "boolean" else
                        self.missing_in(q, prem))
+            if (not missing and c.kind == "answer" and inst.task_type == "qa" and not self.explanatory(inst)
+                    and self.unbridged(q, str(cand.answer), prem, texts)):
+                missing = ["no bridge between the documents"]
             if missing:
                 # grounding: the entailing premise must mention the question's named entities. The NLI
                 # model otherwise accepts e.g. "James Cameron directed the film in which DiCaprio played
@@ -417,7 +479,9 @@ class BudgetPath:
                 # held-out check: entailment by the evidence WITHOUT the premise that supported it best
                 held = [t for t in texts if t not in prem and prem not in t][: self.nli_docs - 1]
                 s_cove, _, prem3 = v.nli.score(c.text, held, fast=True) if held and time_left() else (0.0, 0.0, "")
-                if c.kind == "answer" and self.missing_in(q, prem3):
+                if c.kind == "answer" and (self.missing_in(q, prem3) or (
+                        inst.task_type == "qa" and not self.explanatory(inst)
+                        and self.unbridged(q, str(cand.answer), prem3, held))):
                     s_cove = min(s_cove, 0.5)
                 c.cove_questions.append({"q": "held-out evidence", "a": f"P_E = {s_cove:.2f}",
                                          "consistency": round(s_cove, 3)})

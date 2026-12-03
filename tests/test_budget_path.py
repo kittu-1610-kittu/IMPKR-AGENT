@@ -147,3 +147,72 @@ def test_details_quote_who_what_when_why_from_evidence():
     assert all(len(x["text"]) >= 30 for x in d)                                     # no fragments
     why = build_details("Why did the mould kill the bacteria?", "it released an antibacterial substance", ev)
     assert any("because" in x["text"] for x in why)
+
+
+def test_multi_document_premise_needs_a_real_bridge():
+    from backend.orchestrator.budget_path import BudgetPath as B
+    titanic = "Titanic (1997 film). Titanic is a 1997 film directed by James Cameron in which Leonardo DiCaprio played Jack Dawson."
+    inception = "Inception. In Inception Leonardo DiCaprio plays Dom Cobb, a thief who steals secrets."
+    joined = ("Titanic is a 1997 film directed by James Cameron in which Leonardo DiCaprio played Jack Dawson. "
+              "In Inception Leonardo DiCaprio plays Dom Cobb, a thief who steals secrets.")
+    q = "Who directed the film in which Leonardo DiCaprio played Dom Cobb?"
+    assert B.unbridged(q, "James Cameron", joined, [titanic, inception])          # linked only by DiCaprio
+    rome = "The Colosseum is an amphitheatre located in Rome. The Tiber river flows through Rome."
+    assert not B.unbridged("Which river flows through the city where the Colosseum is located?", "Tiber", rome,
+                           ["Colosseum. The Colosseum is an amphitheatre located in Rome.", "Tiber. The Tiber river flows through Rome."])
+    nolan = "Inception was directed by Christopher Nolan. Christopher Nolan was born in 1970 in London."
+    assert not B.unbridged("In what year was the director of Inception born?", "1970", nolan,
+                           ["Inception. Inception was directed by Christopher Nolan.", "Nolan. Christopher Nolan was born in 1970 in London."])
+    assert not B.unbridged(q, "Christopher Nolan", inception, [inception])         # one document: not this check
+
+
+def test_details_skip_off_topic_and_bare_facts():
+    from backend.control.details import build_details
+    from backend.core.types import Evidence
+    ev = [Evidence(id="e1", source="web", title="Harry Potter", weight=0.5,
+                   text="The first Harry Potter book was first published in 1997 by Bloomsbury in London."),
+          Evidence(id="e2", source="web", title="Apollo 11", weight=0.4,
+                   text="Neil Armstrong became the first person to walk on the Moon on 20 July 1969.")]
+    d = build_details("Who was the first person to walk on the Moon?", "Neil Armstrong", ev)
+    assert [x["title"] for x in d] == ["Apollo 11"]
+    band = [Evidence(id="k1", source="kg", title="The Vaccines", weight=0.6, text="The Vaccines start of work period: 2010."),
+            Evidence(id="w1", source="web", title="Vaccine", weight=0.4,
+                     text="A vaccine works by training the immune system to recognise a pathogen, so that it can fight it later.")]
+    d = build_details("How do vaccines work?", None, band)
+    assert [x["title"] for x in d] == ["Vaccine"]
+
+
+def test_entity_titles_must_match_the_question_capitalisation():
+    from backend.retrieval.external import ExternalKnowledge as X
+    assert not X._same_case("A Walk on the Moon", "Who was the first person to walk on the Moon?")
+    assert not X._same_case("The Vaccines", "How do vaccines work?")
+    assert X._same_case("Moon", "Who was the first person to walk on the Moon?")
+    assert X._same_case("Romeo and Juliet (1968 film)", "Who wrote Romeo and Juliet?")
+    assert X._same_case("Prime Minister of India", "who is current prime minister of india")   # all lower case
+
+
+def test_abbreviations_and_office_holder_second_hop():
+    from backend.retrieval.web_search import WebRetriever, expand_abbrev
+    assert expand_abbrev("who is Palnadu MP") == "who is Palnadu Member of Parliament"
+    assert expand_abbrev("Who is the CM of Kerala?") == "Who is the Chief Minister of Kerala?"
+    assert expand_abbrev("Is a map useful?") == "Is a map useful?"                      # lower case: not an abbreviation
+    pages = [{"title": "Palnadu", "extract": "Palnadu is a region spread over the revenue divisions of Gurazala and Narasaraopeta."},
+             {"title": "Narasaraopet", "extract": "Narasaraopeta is a town."},
+             {"title": "Guntur district", "extract": "Guntur district is in Andhra Pradesh."}]
+    assert WebRetriever.second_hop("who is Palnadu MP", pages) == "Narasaraopet Member of Parliament"
+    assert WebRetriever.second_hop("Who discovered penicillin?", pages) is None         # not an office-holder question
+
+
+def test_pages_about_a_longer_name_are_set_aside():
+    from backend.core.types import Evidence
+    from backend.orchestrator.budget_path import BudgetPath as B
+    ev = [Evidence(id="w1", source="web", title="Taj Mahal", text="The Taj Mahal is a mausoleum built 1632-1653."),
+          Evidence(id="w2", source="web", title="Taj Mahal Palace Hotel", text="It opened in 1903 as the Taj Mahal Hotel."),
+          Evidence(id="w3", source="web", title="Taj Mahal (1963 film)", text="Taj Mahal is a 1963 film."),
+          Evidence(id="r1", source="relational", title="Taj Mahal (fact 1)", text="Taj Mahal commissioned by Shah Jahan.")]
+    assert [e.id for e in B.unshadowed("When was the Taj Mahal built and by whom?", ev)] == ["w1", "r1"]
+    pac = [Evidence(id="w1", source="web", title="Pacific Ocean", text="The Pacific Ocean is the largest ocean."),
+           Evidence(id="r1", source="relational", title="Pacific Ocean (fact 1)", text="largest ocean")]
+    assert len(B.unshadowed("Is the Pacific Ocean the largest ocean on Earth?", pac)) == 2
+    inc = [Evidence(id="w1", source="web", title="Inception (film)", text="Inception is a 2010 film by Christopher Nolan.")]
+    assert len(B.unshadowed("Who directed Inception?", inc)) == 1

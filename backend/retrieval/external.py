@@ -231,6 +231,22 @@ class ExternalKnowledge:
                 _t.sleep(0.5)
         return []
 
+    @staticmethod
+    def _same_case(label: str, question: str) -> bool:
+        """The title's capitalised words (after a leading article) are capitalised in the question
+        too.  A question written in lower case gives no signal and always passes."""
+        if not any(ch.isupper() for ch in question):       # "who is current prime minister of india"
+            return True
+        words = re.sub(r"\s*\(.*?\)\s*", " ", label).split()
+        if words and words[0].lower() in ("the", "a", "an"):
+            words = words[1:]
+        for w in words:
+            if len(w) > 2 and w[0].isupper():
+                m = re.search(rf"\b{re.escape(w)}\b", question, flags=re.I)
+                if m and not m.group(0)[0].isupper() and m.start() > 0:
+                    return False
+        return True
+
     def link(self, question: str) -> list[dict]:
         """Entity linking through Wikipedia search (robust to lower-case, paraphrased
         questions), then page -> Wikidata item via pageprops.  Two requests in total."""
@@ -250,10 +266,16 @@ class ExternalKnowledge:
             if qid and qid not in seen and "(disambiguation)" not in label:
                 seen.add(qid)
                 core = T.normalize_answer(re.sub(r"\s*\(.*?\)\s*", " ", label))
-                # entities whose name is written in the question are the ones it is about
-                named = bool(core) and f" {core} " in nq
-                ents.append({"id": qid, "label": label, "phrase": p.get("requested", label), "rank": rank, "named": named})
-        ents.sort(key=lambda e: (not e["named"], -len(e["label"]) if e["named"] else 0, e["rank"]))
+                # entities whose name is written in the question are the ones it is about; a title
+                # capitalised where the question is not names something else ("A Walk on the Moon" for
+                # "...walk on the Moon", the band "The Vaccines" for "vaccines")
+                named = bool(core) and f" {core} " in nq and self._same_case(label, question)
+                ents.append({"id": qid, "label": label, "phrase": p.get("requested", label), "rank": rank, "named": named,
+                             "core_len": len(core), "qualified": "(" in label})
+        # the longest name written in the question first ("Taj Mahal" over "Taj"); for the same name the
+        # main article before a qualified one ("Romeo and Juliet", not "Romeo and Juliet (1954 film)")
+        ents.sort(key=lambda e: (not e["named"], -e["core_len"] if e["named"] else 0,
+                                 e["qualified"] if e["named"] else False, e["rank"]))
         ents = ents[: self.max_entities]
         self._cache[key] = ents
         return ents

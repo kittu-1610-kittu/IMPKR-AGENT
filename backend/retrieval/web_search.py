@@ -59,6 +59,20 @@ class BM25:
 _SEARCH_CACHE: dict = {}
 _PAGES_POOL = None
 EXPLAIN_Q = re.compile(r"(?i)^\s*(why|how (do|does|did|is|are|can|was|were))\b")
+
+# abbreviations that search engines match poorly ("Palnadu MP" finds no member of parliament)
+ABBREV = {"MP": "Member of Parliament", "MLA": "Member of the Legislative Assembly", "CM": "Chief Minister",
+          "PM": "Prime Minister", "CEO": "chief executive officer", "MLC": "Member of the Legislative Council",
+          "VP": "Vice President", "UN": "United Nations", "UK": "United Kingdom", "USA": "United States",
+          "US": "United States"}
+ROLE_Q = re.compile(r"(?i)\b(member of parliament|member of the legislative (assembly|council)|chief minister|"
+                    r"prime minister|governor|mayor|minister|president|chairman|chairperson|collector|"
+                    r"chief executive officer|ceo|founder|captain|head coach|speaker)\b")
+
+
+def expand_abbrev(q: str) -> str:
+    """'who is Palnadu MP' -> 'who is Palnadu Member of Parliament' (upper-case abbreviations only)."""
+    return re.sub(r"\b(" + "|".join(ABBREV) + r")s?\b", lambda m: ABBREV[m.group(1)], q)
 SEARCH_K = 6          # fixed so the Web branch and Wikidata linking issue the identical (shared) request
 
 
@@ -153,17 +167,45 @@ class WebRetriever:
         words = [w for w in T.content_tokens(q) if not any(w in e.lower() for e in ents)]
         return " ".join(ents + words[:6]).strip() or q
 
+    @staticmethod
+    def second_hop(q: str, pages: list[dict]) -> str | None:
+        """Search for the office holder of a place that the first page links to the question's place:
+        a result title that the top page's text mentions (and the question does not)."""
+        role = ROLE_Q.search(expand_abbrev(q))
+        if not role or not pages:
+            return None
+        top = pages[0]
+        text, ql = (top.get("extract") or "").lower(), q.lower()
+        for p in pages[1:10]:
+            name = re.sub(r"\s*\(.*?\)\s*", "", p["title"]).strip()
+            if name and name.lower() in text and name.lower() not in ql and name != top["title"]:
+                return f"{name} {role.group(0)}"
+        return None
+
     def _wiki(self, q: str, k: int, extra: list[str] | None = None) -> list[dict]:
         """Live Wikipedia: names written in the question, the keyword search (both in one round
         trip, shared with Wikidata linking) and, in the full pipeline, one sub-question search."""
         named = question_titles(q)
+        # "Palnadu MP" is not a page; the place without the role abbreviation is ("Palnadu")
+        bare = [re.sub(r"\s*\b(" + "|".join(ABBREV) + r")s?\b\s*", " ", t).strip() for t in named]
+        named = list(dict.fromkeys(b if b else t for t, b in zip(named, bare)))
         n_named = len([e for e in T.entities(q) if not e.isdigit()][:2])
         # why/how questions: the full question ranks explanatory pages first ("Why is the sky blue" ->
         # Diffuse sky radiation); its keywords alone find names ("sky blue" -> a Wilco album)
         search = q.strip().rstrip("?") if EXPLAIN_Q.search(q) else self.keywords(q)
+        search = expand_abbrev(search)
         res = wiki_pages(search, named, self.timeout)
         tp = res["titles"]
         pages = [p for p in tp[:n_named] if p] + res["search"] + [p for p in tp[n_named:] if p]
+        hop = self.second_hop(q, pages)
+        if hop:
+            # office-holder questions often name a district or region whose representative is listed
+            # under another place ("Palnadu MP" -> Palnadu district, HQ Narasaraopet -> Narasaraopet's MP)
+            try:
+                hop_pages = [dict(p, hop=hop) for p in wiki_pages(hop, [], self.timeout)["search"][:3]]
+                pages = pages[:3] + hop_pages + pages[3:]
+            except Exception as e:                                              # pragma: no cover
+                log.debug("second hop failed (%s)", e)
         for x in (extra or [])[:1]:
             pages += wiki_pages(self.keywords(x), [], self.timeout)["search"][:2]
         out, seen = [], set()
@@ -173,7 +215,7 @@ class WebRetriever:
             seen.add(p["title"])
             out.append({"id": f"wiki:{p['pageid']}", "title": p["title"], "text": p["extract"][:1500],
                         "url": f"https://en.wikipedia.org/wiki/{p['title'].replace(' ', '_')}",
-                        "updated_at": p["touched"], "reliability": 0.75})
+                        "updated_at": p["touched"], "reliability": 0.75, "hop": p.get("hop")})
         return out[: k + 3]
 
     def search(self, q: str, k: int = 5, extra: list[str] | None = None) -> list[tuple[dict, float]]:
@@ -187,8 +229,11 @@ class WebRetriever:
             try:
                 docs = self._wiki(q, k, extra)
                 # live pages are ranked by search order and topical overlap with the question
-                out += [(d, min(1.0, 0.55 + 0.5 * T.overlap(q, d["title"] + " " + d["text"][:400]) - 0.04 * i))
-                        for i, d in enumerate(docs)]
+                # (abbreviations spelled out: "MP" is written "Member of Parliament" in the pages); a
+                # second-hop page is scored against its own search, which the first page led to
+                qx = expand_abbrev(q)
+                out += [(d, min(1.0, 0.55 + 0.5 * T.overlap(d.get("hop") or qx, d["title"] + " " + d["text"][:400])
+                                - 0.04 * i)) for i, d in enumerate(docs)]
             except Exception as e:
                 log.warning("Wikipedia search failed (%s) - local documents only", e)
             if ddg is not None:

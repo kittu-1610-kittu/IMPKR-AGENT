@@ -17,6 +17,8 @@ WHEN = re.compile(r"\b(1[0-9]{3}|20[0-9]{2})\b|\b(January|February|March|April|M
                   r"October|November|December)\b|\b(century|decade|BC|AD|BCE|CE)\b")
 EXPLAIN_Q = re.compile(r"(?i)^\s*(why|how|explain|describe|what (causes|caused|happens|is the reason))\b")
 BOOL = {"yes", "no", "true", "false", "unknown"}
+FACT = re.compile(r"^[^.:]{2,90}:\s*[^.:]{1,80}\.?$")       # structured "subject property: value" fact
+
 
 
 def _answer_terms(answer) -> list[str]:
@@ -32,13 +34,22 @@ def build_details(question: str, answer, k_star, max_items: int = 5, max_chars: 
     from backend.retrieval.fusion import query_coverage
     a_terms = _answer_terms(answer)
     explain = bool(EXPLAIN_Q.search(question or ""))
+    # the question's names ("Moon", "Taj Mahal"): a detail must be about one of them or about the answer
+    q_names = [[t for t in T.content_tokens(n) if len(t) > 2] for n in T.entities(question or "")]
+    q_names = [n for n in q_names if n]
     cands = []
     for rank, e in enumerate(sorted(k_star or [], key=lambda x: -x.weight)[:8]):
         for i, s in enumerate(T.sentences(" ".join((e.text or "").split()))[:15]):
             s = s.strip()
             if len(s) < 30 or len(s) > 420 or s.endswith("…"):
                 continue
+            if explain and FACT.match(s):
+                continue                                   # "X start of work period: 2010." explains nothing
             low = s.lower()
+            about_q = any(all(t in low for t in n) for n in q_names)
+            about_a = bool(a_terms) and all(t in low for t in a_terms)
+            if q_names and not (about_q or about_a):
+                continue
             score = query_coverage(question, s)
             if a_terms:
                 score += 0.8 * sum(t in low for t in a_terms) / len(a_terms)
@@ -47,7 +58,7 @@ def build_details(question: str, answer, k_star, max_items: int = 5, max_chars: 
             if WHEN.search(s):
                 score += 0.15
             score += 0.3 * e.weight - 0.02 * rank - 0.01 * i        # prefer strong sources and lead sentences
-            if score > 0.25:
+            if score > 0.3:
                 cands.append((score, s, e))
     cands.sort(key=lambda x: -x[0])
     out, used = [], 0

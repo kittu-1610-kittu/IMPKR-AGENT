@@ -305,7 +305,8 @@ function finish(run, r) {
         details.map(d => `<li>${esc(d.text)} <span class="cite">${cite(d)}</span></li>`).join('')}</ul></div>` : '';
   const text = r.decision === 'Abstain'
     ? (ans ? `<p class="answer"><strong>${esc(ans)}</strong></p><p class="warn">Not verified: the claim checks could not confirm this answer from the evidence. Read it together with the sources below.</p>`
-           : `<p class="answer abstain">No answer could be drafted in time. Here is what the evidence says.</p>`) + detailHtml
+           : details.length ? `<p class="answer abstain">No answer could be drafted in time. Here is what the evidence says.</p>`
+           : `<p class="answer abstain">I could not find an answer in the evidence retrieved within 30 seconds. Try asking with the full name (for example the constituency, person or place).</p>`) + detailHtml
     : code ? `<pre class="code">${esc(ans)}</pre>` : `<p class="answer"><strong>${esc(ans)}</strong></p>` + detailHtml;
   const sources = (r.evidence || []).filter(e => e.weight > 0.02).slice(0, 6);
   run.bot.querySelector('.body').innerHTML = text +
