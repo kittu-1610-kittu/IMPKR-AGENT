@@ -5,7 +5,7 @@ services:
     name: impkr-agent
     runtime: docker
     dockerfilePath: ./Dockerfile
-    plan: standard            # 2 GB RAM: GraphCodeBERT + DeBERTa + reader + FAISS do not fit in 512 MB
+    plan: standard            # paid, 2 GB RAM: GraphCodeBERT + DeBERTa + reader + FAISS do not fit in 512 MB
     healthCheckPath: /api/status
     envVars:
       - key: IMPKR_LLM
