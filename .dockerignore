@@ -8,3 +8,5 @@ artifacts
 data/answer_cache.sqlite
 frontend/vercel.json
 deploy
+vercel.json
+.vercelignore

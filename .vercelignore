@@ -1,0 +1,4 @@
+# Vercel hosts only the static chat page; the backend runs on the laptop (see README)
+/*
+!/frontend
+!/vercel.json
