@@ -139,3 +139,23 @@ td small{color:var(--ink-3)}
 @media (max-width:980px){.proc-wrap{grid-template-columns:1fr}.session{position:static}}
 @media (max-width:600px){.msg.user .bubble{max-width:92%}.step .time{position:static;display:block}.examples{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* -------------------------------------------------------------- chats */
+.chats{position:relative;display:flex;gap:.4rem;margin-left:auto;margin-right:.8rem}
+.ghost{border:1px solid var(--rule);background:var(--bg);border-radius:999px;padding:.3rem .9rem;cursor:pointer;color:var(--ink-2)}
+.ghost:hover{background:var(--panel)}
+.ghost[aria-expanded=true]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent-soft)}
+.hist{position:absolute;right:0;top:calc(100% + .4rem);width:min(360px,90vw);max-height:60vh;overflow-y:auto;background:var(--bg);
+  border:1px solid var(--rule);border-radius:10px;box-shadow:0 8px 24px rgba(22,32,42,.12);padding:.6rem;z-index:20}
+.hist h3{margin:.1rem .4rem .5rem;font-size:.78rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.hist ul{list-style:none;margin:0;padding:0;display:grid;gap:.15rem}
+.hist li button{width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:.45rem .55rem;cursor:pointer;display:grid}
+.hist li button:hover{background:var(--panel)}
+.hist li button.cur{background:var(--accent-soft)}
+.hist .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.hist small{color:var(--ink-3);font-size:.78rem}
+.hist .none{color:var(--ink-3);padding:.4rem .55rem;font-size:.9rem}
+.viewbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.5rem 1.2rem;background:var(--panel);
+  border-bottom:1px solid var(--rule);font-size:.9rem;color:var(--ink-2)}
+.viewbar button{border:0;background:var(--accent);color:#fff;border-radius:999px;padding:.3rem .9rem;cursor:pointer}
+.viewbar[hidden],.composer[hidden]{display:none}

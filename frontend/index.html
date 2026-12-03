@@ -7,11 +7,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/css/app.css">
+<link rel="stylesheet" href="/static/css/app.css?v=3">
 </head>
 <body>
 <header class="top">
   <span class="brand">IMPKR-AGENT</span>
+  <div class="chats">
+    <button type="button" id="newChat" class="ghost">New chat</button>
+    <button type="button" id="histBtn" class="ghost" aria-expanded="false" aria-controls="hist">History</button>
+    <aside class="hist" id="hist" hidden><h3>Previous chats</h3><ul id="histList"></ul></aside>
+  </div>
   <nav class="switch" role="tablist" aria-label="View">
     <button role="tab" id="tabChat" aria-selected="true">Chat</button>
     <button role="tab" id="tabProc" aria-selected="false">Process <i class="pulse" id="liveDot" hidden></i></button>
@@ -20,6 +25,7 @@
 
 <!-- ============================================================= CHAT -->
 <section class="view" id="chatView">
+  <div class="viewbar" id="viewBar" hidden><span id="viewWhen"></span><button type="button" id="backNew">Start a new chat</button></div>
   <div class="thread" id="thread">
     <div class="empty" id="empty">
       <h1>Ask a question</h1>
@@ -48,7 +54,7 @@
   </div>
 </section>
 
-<script src="/static/js/config.js"></script>
-<script src="/static/js/app.js"></script>
+<script src="/static/js/config.js?v=3"></script>
+<script src="/static/js/app.js?v=3"></script>
 </body>
 </html>

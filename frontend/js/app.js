@@ -291,7 +291,7 @@ async function refreshSession() {
 /* ------------------------------------------------------------- answer */
 function finish(run, r) {
   run.done = true; liveEnd(run); end(run);
-  if (run.job) remember(run, { result: r });
+  if (run.job && !run.viewing) remember(run, { result: r });
   const code = r.task_type === 'codegen' || r.task_type === 'repair', claims = r.final ? r.final.claims : [];
   const ans = r.answer ?? (r.extra && r.extra.fallback_answer) ?? (r.final ? r.final.answer : null), m = r.extra && r.extra.metrics;
   const k = claims.filter(c => c.status === 'E').length;
@@ -335,14 +335,36 @@ function end(run) {
 /* ------------------------------------------------- resilient job stream */
 // A question is a server-side job. The page only *watches* it: if the connection drops,
 // the browser reconnects and resumes from the last event id, so no answer is ever lost.
-const HKEY = 'impkr.history.v1';
-const loadHist = () => { try { return JSON.parse(localStorage.getItem(HKEY) || '[]'); } catch (e) { return []; } };
-const saveHist = h => { try { localStorage.setItem(HKEY, JSON.stringify(h.slice(-20))); } catch (e) { /* storage full or blocked */ } };
-function remember(run, patch) {
-  const h = loadHist(); const i = h.findIndex(x => x.job_id === run.job);
-  if (i >= 0) Object.assign(h[i], patch); else h.push({ job_id: run.job, question: run.question, ...patch });
-  saveHist(h);
+// Every page load is a new chat. Chats are kept in this browser (localStorage) to be viewed later.
+const CKEY = 'impkr.chats.v2', MAX_CHATS = 30;
+const loadChats = () => { try { return JSON.parse(localStorage.getItem(CKEY) || '[]'); } catch (e) { return []; } };
+function saveChats(c) {
+  for (let keep = MAX_CHATS; keep > 0; keep = Math.floor(keep / 2)) {          // storage full: drop the oldest
+    try { localStorage.setItem(CKEY, JSON.stringify(c.slice(-keep))); return; } catch (e) { /* retry smaller */ }
+  }
 }
+const slim = r => { if (!r) return r; const { events, ...rest } = r; return rest; };   // the event log is large
+const chatId = `c${Date.now().toString(36)}`;
+function remember(run, patch) {
+  const c = loadChats(), id = run.chat || chatId;
+  let chat = c.find(x => x.id === id);
+  if (!chat) { chat = { id, started: new Date().toISOString(), items: [] }; c.push(chat); }
+  const it = chat.items.find(x => x.job_id === run.job);
+  const p = patch.result ? { ...patch, result: slim(patch.result) } : patch;
+  if (it) Object.assign(it, p); else chat.items.push({ job_id: run.job, question: run.question, ...p });
+  saveChats(c);
+}
+(function migrate() {                                    // the earlier single history becomes one old chat
+  try {
+    const old = JSON.parse(localStorage.getItem('impkr.history.v1') || '[]');
+    if (old.length) {
+      const c = loadChats();
+      c.unshift({ id: 'c-earlier', started: null, items: old.map(x => ({ ...x, result: slim(x.result) })) });
+      saveChats(c);
+    }
+    localStorage.removeItem('impkr.history.v1');
+  } catch (e) { /* storage blocked */ }
+})();
 
 function attach(run, jobId) {
   run.job = jobId; run.last = run.last ?? -1; run.drops = 0;
@@ -387,7 +409,7 @@ async function startQuestion(text) {
       working(run, 'Contacting the server…'); await new Promise(res => setTimeout(res, 1500 * (attempt + 1)));
     }
   }
-  remember({ job: jobId, question: text }, {});
+  remember({ job: jobId, question: text, chat: chatId }, {});
   attach(run, jobId);
 }
 
@@ -398,22 +420,70 @@ $('#composer').addEventListener('submit', e => {
   startQuestion(text);
 });
 
-/* restore the conversation (and any answer still running) after a reload */
-(async function restore() {
-  const h = loadHist(); if (!h.length) return;
-  for (const item of h) {
-    addUser(item.question);
-    const run = newRun(item.question); addBot(run); run.restoring = true;
-    let alive = false;
-    try { alive = (await apiFetch(`/api/jobs/${item.job_id}`)).ok; } catch (e) { /* offline */ }
-    if (alive) {                                                    // replay every event: rebuilds the live process view
-      if (!item.result) { active = run; $('#liveDot').hidden = false; }
-      attach(run, item.job_id);
-    } else if (item.result) {
-      finish(run, item.result);
-    } else {
-      fail(run, 'the server was restarted before this answer was ready. Please ask again.');
+/* ----------------------------------------------------------- chats */
+const emptyEl = $('#empty');
+let viewing = null;                                       // id of an old chat being viewed, or null
+function clearChat() {
+  if (active) return false;
+  runs.forEach(r => { if (r.es) r.es.close(); clearTimeout(r.retry); });
+  runs.length = 0; cur = -1;
+  $('#thread').innerHTML = ''; $('#thread').appendChild(emptyEl);
+  $('#procRuns').innerHTML = ''; $('#procEmpty').hidden = false; $('#session').hidden = true;
+  return true;
+}
+function newChat() {
+  if (!clearChat()) return;
+  viewing = null; $('#composer').hidden = false; $('#viewBar').hidden = true; closeHist(); show('chat');
+  // this page's own questions stay in this chat
+  const mine = loadChats().find(x => x.id === chatId);
+  if (mine) for (const it of mine.items) showItem(it, chatId);
+}
+function when(iso) { return iso ? new Date(iso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Earlier'; }
+function showItem(item, chat) {
+  addUser(item.question);
+  const run = newRun(item.question); addBot(run); run.job = item.job_id; run.chat = chat; run.viewing = true;
+  if (item.result) finish(run, item.result);
+  else { run.bot.querySelector('.body').innerHTML = `<p class="answer abstain">This answer was not finished when the page was closed.</p>`;
+         run.el.querySelector('.state').textContent = 'not finished'; }
+}
+function openChat(id) {
+  const chat = loadChats().find(x => x.id === id); if (!chat || !clearChat()) return;
+  if (id === chatId) return newChat();
+  viewing = id; closeHist(); show('chat');
+  $('#composer').hidden = true; $('#viewBar').hidden = false;
+  $('#viewWhen').textContent = `Chat from ${when(chat.started)} · ${chat.items.length} question${chat.items.length === 1 ? '' : 's'} (read only)`;
+  for (const it of chat.items) showItem(it, id);
+  $('#thread').scrollTop = 0;
+}
+function renderHist() {
+  const list = loadChats().filter(c => c.items.length).reverse();
+  $('#histList').innerHTML = list.length ? list.map(c => `<li><button type="button" data-id="${esc(c.id)}" class="${c.id === (viewing || chatId) ? 'cur' : ''}">
+      <span class="t">${esc(c.items[0].question)}</span><small>${c.id === chatId ? 'This chat' : when(c.started)} · ${c.items.length} question${c.items.length === 1 ? '' : 's'}</small></button></li>`).join('')
+    : '<li class="none">No previous chats yet.</li>';
+  $('#histList').querySelectorAll('button[data-id]').forEach(b => b.onclick = () => openChat(b.dataset.id));
+}
+function closeHist() { $('#hist').hidden = true; $('#histBtn').setAttribute('aria-expanded', 'false'); }
+$('#histBtn').onclick = () => {
+  const open = $('#hist').hidden; if (open) renderHist();
+  $('#hist').hidden = !open; $('#histBtn').setAttribute('aria-expanded', String(open));
+};
+$('#newChat').onclick = () => { if (active) return; newChat(); };
+$('#backNew').onclick = () => newChat();
+document.addEventListener('click', e => { if (!$('#hist').hidden && !e.target.closest('#hist, #histBtn')) closeHist(); });
+
+/* answers still running when the page was reloaded are finished in the background and saved
+   into the chat they belong to (they are not shown in the new chat) */
+(async function finishPending() {
+  for (const chat of loadChats()) {
+    for (const item of chat.items.filter(x => !x.result && x.job_id)) {
+      let alive = false;
+      try { alive = (await apiFetch(`/api/jobs/${item.job_id}`)).ok; } catch (e) { /* offline */ }
+      if (!alive) continue;
+      const s = streamEvents(`${API}/api/jobs/${item.job_id}/stream?since=-1`, {
+        message: m => { const ev = JSON.parse(m.data);
+          if (ev.stage === 'result') { remember({ job: item.job_id, question: item.question, chat: chat.id }, { result: ev.data }); s.close(); } },
+        end: () => {}, error: () => {},
+      });
     }
   }
-  syncSend();
 })();
