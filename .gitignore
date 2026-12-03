@@ -6,3 +6,4 @@ __pycache__/
 .claude/
 data/answer_cache.sqlite
 deploy/ollama-ngrok.yml
+deploy/start-tunnel.cmd
